@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light">
+<title>פיקא הרצל · מחקר חומרים</title><meta name="description" content="עיון אינטראקטיבי בפרט חזית להמחשה. טרם התקבל מודל תכנון מאומת לפרויקט.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css"><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script></head>
+<body>
+<header class="topbar"><a class="identity" href="./"><span class="mark" aria-hidden="true">P</span><span><strong>פיקא הרצל</strong><small>סטודיו אדריכלי · מחקר חומרים</small></span></a>
+<nav aria-label="בחירת תצוגה"><button data-mode="model" aria-pressed="true">המודל</button><button data-mode="image" aria-pressed="false">המחשת AI</button></nav>
+<div class="head-actions"><a href="../" class="portal-back">לכל הפרויקטים</a><button id="about" aria-haspopup="dialog">על המחקר</button></div></header>
+<main><section id="model" aria-label="פרט חזית בתלת־ממד"><div id="viewport" tabindex="0" aria-label="גרירה לסיבוב וצביטה או גלגלת לקירוב"></div>
+<div class="masthead"><span>אדריכלות · חומר · אור</span><h1>פיקא הרצל</h1><small>מחקר חזית <i></i> <bdi>PIKA HERZL</bdi></small><p>פרט לדוגמה. מודל הבניין טרם אומת.</p></div>
+<div class="dock" aria-label="זוויות המבט"><span>מבט על הפרט</span><div><button data-view="overview" aria-pressed="true">מבט כללי</button><button data-view="front" aria-pressed="false">חזית</button><button data-view="balcony" aria-pressed="false">מרפסת ומעקה</button></div></div>
+<details id="layers" hidden><summary>חומרי החזית</summary><div><label for="material">הצגת חומר מתוך המודל</label><select id="material"><option value="">כל החומרים</option></select><p id="material-note" aria-live="polite"></p><button id="all-materials" type="button" hidden>החזרת החזית השלמה</button></div></details>
+<footer><span>גרירה לסיבוב · גלגלת או צביטה לקירוב</span><button id="fit">התאמת מבט ⤢</button></footer>
+<div id="status" role="status">טוען את פרט החזית…</div><div id="fallback" hidden><p>תצוגת התלת־ממד אינה זמינה כרגע.</p><button id="reload">ניסיון נוסף</button><button id="see-image">להמחשת החומרים</button></div></section>
+<section id="image" hidden aria-label="המחשת חומרים"><figure><img loading="lazy" id="art" alt="המחשת AI של גמר מינרלי בהיר, זיגוג שקוע ומעקה זכוכית בפרט החזית"><figcaption><b>פרט החזית · המחשת AI</b><span>הצעה חזותית בהשראת מחקר החומרים. המידות והגמר להמחשה בלבד.</span><a href="media/ai/material-study.webp" target="_blank" rel="noopener">לתמונה המלאה ↗</a></figcaption></figure></section></main>
+<dialog id="info"><button id="close-info" aria-label="סגירה">×</button><small>פיקא הרצל · מקורות ודיוק</small><h2>מה מוצג כאן?</h2><p>פרט בן שני מפלסים המדגים חיפוי מינרלי, זיגוג, מרפסת ומעקה. התצוגה מאפשרת לבודד כל אחד מאחד־עשר חומרי החזית ולבחון אותו משלוש זוויות.</p><p>מחקר החומרים נעשה בהשראת הדמיות MUZA. המידות וחלוקת החזית להמחשה בלבד. לא אומת מודל מלא של הבניין.</p><p><a href="licenses.html">רישיונות התוכנה והגופנים</a></p></dialog>
+<noscript>להצגת המודל דרוש JavaScript. <a href="media/ai/material-study.webp">פתיחת המחשת החומרים</a></noscript>
+<script src="navigation.js" defer></script></body></html>
