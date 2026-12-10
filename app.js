@@ -12,5 +12,5 @@ q.oninput=()=>apply(true);sel.onchange=()=>apply(true);$("#reset").onclick=()=>{
 for(const a of $$("[data-browse]")){a.href="#models?project="+a.dataset.browse;a.addEventListener("click",()=>setTimeout(()=>readHash(true),0))}
 $("[data-search]").addEventListener("click",()=>setTimeout(()=>q.focus({preventScroll:true}),0));
 let timer;function notice(s){$("#toast").textContent=s;clearTimeout(timer);timer=setTimeout(()=>$("#toast").textContent="",2600)}
-async function share(filtered){const url=canonical+(filtered?modelHash():"");try{if(navigator.share){await navigator.share({title:"פרווקטי יצחקי",url});return}await navigator.clipboard.writeText(url);notice("הקישור הועתק")}catch(e){if(e.name==="AbortError")return;$("#copylink").value=url;$("#copy").showModal();$("#copylink").select()}}
+async function share(filtered){const url=canonical+(filtered?modelHash():"");try{if(navigator.share){await navigator.share({title:"פרוייקטי יצחקי",url});return}await navigator.clipboard.writeText(url);notice("הקישור הועתק")}catch(e){if(e.name==="AbortError")return;$("#copylink").value=url;$("#copy").showModal();$("#copylink").select()}}
 $("#share").onclick=()=>share(false);$("#filteredShare").onclick=()=>share(true);$("#done").onclick=()=>$("#copy").close();
