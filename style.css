@@ -7,3 +7,7 @@ header{border-bottom:1px solid var(--line);background:#fff}.bar{height:75px;disp
 @media(max-width:940px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.heroInner{grid-template-columns:1fr 1fr}.lead h1{font-size:51px}}
 @media(max-width:640px){.bar{height:62px;gap:8px}.brand{font-size:16px;gap:7px}.monogram{font-size:29px}.bar nav{display:none}.bar .share{margin-inline-start:auto;min-height:40px;padding:6px 10px}.heroInner{grid-template-columns:1fr;gap:15px;padding-block:18px}.lead{padding:0}.lead h1{font-size:46px;margin:9px 0 7px}.lead p{font-size:18px}.choices{margin-top:13px}.hero figure{min-height:0;height:clamp(145px,40vw,235px)}.section{padding-block:27px}.sectionhead{align-items:start;flex-direction:column;gap:6px;margin-bottom:15px}.cards{gap:14px;grid-template-columns:1fr}.visual{aspect-ratio:2.5}.cardbody{padding:12px 15px}.cardbody h3{font-size:23px}.filters{align-items:stretch}.filters label:first-child{flex-basis:100%}.filters label:nth-child(2){flex:1;min-width:0}.filters .subshare{align-self:end;padding-inline:9px}.chap{margin-inline:9px 0}footer .frame{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+.mazkeret-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,28px)}
+.mazkeret-pair figure{margin:0;scroll-margin-top:5rem}.mazkeret-pair img{width:100%;height:auto;display:block}.mazkeret-pair figcaption{margin-top:.45rem}
+@media(max-width:660px){.mazkeret-pair{grid-template-columns:1fr}}
