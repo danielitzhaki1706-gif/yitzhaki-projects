@@ -172,3 +172,9 @@ body[data-driving=yes] :is(#air,#spin){display:none}
 @media (max-height:530px){#quick #walkpoints{max-height:39dvh}}
 @media (max-width:860px),(max-height:530px){body[data-mode=map]:has(#quick[open]) #edge{visibility:hidden}}
 #quick[open] #walkpoints{background:rgb(241 248 247/.985)}
+
+/* Keep legacy floor actions clear of the return controls for mouse and touch. */
+body.native #layers{background:#e2eeed}
+body.native #layers>iframe{inset:0 0 auto;height:calc(100% - var(--foot) - 54px)}
+body.native #edge{align-items:center;gap:6px}
+body.native #tools{padding:2px}

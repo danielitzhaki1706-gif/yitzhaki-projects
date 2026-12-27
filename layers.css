@@ -38,3 +38,7 @@ html[data-surface]:not(.original) :is(#viewport,#canvas,.stage,#stage,#model-pan
 @media(pointer:coarse) and (min-width:901px) and (min-height:641px){
 html[data-surface=walk]:not(.original) #map-card{left:auto;right:10px;top:126px}
 }
+
+@media(max-width:840px) {
+ html[data-surface=heller].original body[data-tab=floors] .workspace{min-height:min(540px,100dvh)!important;height:100dvh!important}
+}

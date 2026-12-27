@@ -160,6 +160,7 @@ function pause(){
 function change(mode,open=true){
  if(failed&&mode==='map'){notice('המודל דורש תמיכה בתלת־ממד. ההדמיות זמינות כאן.');return}
  const same=section===mode;
+ if(mode==='map'&&section!=='map')live.canonical?.(null);
  section=mode;
  if(mode!=='map')pause();
  clean();
@@ -249,6 +250,7 @@ function showLayer(x){
   iframe.contentWindow.dispatchEvent(new Event('resize'));
   link.onload=()=>iframe.contentWindow?.dispatchEvent(new Event('resize'));
  };
+ if(!near)live.canonical?.(x);
  iframe.src=near?'../inside/'+pid+'/model.html#'+x.stop:x.layer;
  $('layers').append(iframe);$('layers').hidden=false;
  if(near){$('pages').hidden=false;$('prev').hidden=$('next').hidden=false;$('caption').textContent=x.name}
