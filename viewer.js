@@ -1,0 +1,344 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), body=document.body;
+const live=window.liveSite;if(!live)return;
+const pid=live.id, project=window.PORTFOLIO[pid];
+const model=window.EDITION.find(p=>p.id===pid)?.model;
+if(!project || !model)return;
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==pid&&window.PORTFOLIO[location.hash.slice(1)])location.reload()});
+const icons={
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ x:'m6 6 12 12M18 6 6 18',list:'M4 6h16M4 12h16M4 18h16',
+ home:'M3 10 12 3l9 7v11h-7v-7h-4v7H3z',map:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16',
+ layers:'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+ photos:'M5 3h16v15H5zM2 6v15h16M5 15l5-5 4 4 2-2 5 4M15 7a1.3 1.3 0 1 1 0 .1',
+ full:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',small:'M9 3v6H3M15 3v6h6M15 21v-6h6M9 21v-6H3',
+ tune:'M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ spin:'M4 9c-6 6 3 9 9 8s13-6 4-9c-2-1-6-1-9 0m3-4L7 8l5 3',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+ play:'M6 3 20 12 6 21z',pause:'M7 4v16M17 4v16',back:'M3 12h18m-7-7 7 7-7 7',
+ left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',
+ view:'M2 12S6 5 12 5s10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ drone:'m5 5 14 14M5 19 19 5M2 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ ext:'M14 3h7v7m0-7L10 14M10 4H4v16h16v-6',
+ pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Zm3-12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
+};
+function icon(s){const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 24 24');n.setAttribute('aria-hidden','true');n.innerHTML='<path d="'+icons[s]+'"/>';return n}
+function label(b,s,t){b.replaceChildren(icon(s));b.title=t;b.setAttribute('aria-label',t)}
+function node(tag,txt,cls){const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n}
+document.querySelectorAll('[data-i]').forEach(el=>el.prepend(icon(el.dataset.i)));
+$('title').textContent=project.name;
+$('home').href=live.home;
+$('public-index').href=$('home').href;
+$('loading').firstElementChild.src=live.mediaURL(project.cover);
+$('tuning').append($('quality'),$('surround'),$('streetmap'));
+$('travel').append($('drive'),$('direction'));
+document.title=project.name+' · פרוייקטי יצחקי';
+const quick=node('details',null,'glass');quick.id='quick';
+const summary=node('summary','מבטים נבחרים');quick.append(summary,$('walkpoints'));
+$('bottom').append(quick,$('trip'));
+$('walkpoints').addEventListener('click',()=>quick.open=false);
+quick.addEventListener('toggle',()=>{if(quick.open){hideSettings();if(compact.matches&&expanded)fold(false)}});
+for(const id of ['air','back','native'])$(id).title=$(id).textContent;
+const compact=matchMedia('(max-width:1080px), (max-height:570px)');
+const tabs=[...document.querySelectorAll('[data-key]')];
+const maps=[{name:model.initial?.name||'חזית הרחוב והרחבה',id:'',idx:-1,group:model.initial?.group||'הבניין והסביבה'}];
+if(pid!=='rail')maps.push({name:'טיסת רחפן סביב הבניין',id:'flight',group:'סיורים',moving:true},{name:'נסיעה מהרחוב לחניון',id:'drive',group:'סיורים',moving:true});
+if(pid==='heller'&&model.driver)maps.push({name:'תקרת החניון מהירידה',id:'ramp43',group:'מרתפים וחניה'});
+const tours=['lobby-walk','service-tour','residential-walk','a3-walk','a100-walk',...Object.keys(model.publicWalks||{}),...Object.keys(model.stationWalks||{})];
+model.presets.forEach((v,idx)=>{
+ const moving=v.path||tours.includes(v.id);
+ maps.push({...v,idx,moving,group:moving?'סיורים':v.group});
+});
+const plans=project.sources.map((s,i)=>({...s,id:'s'+i}));
+if(pid==='mazkeret'){
+ for(const v of maps.filter(v=>/קומה [123]|חתך|מרתף|חניון|מפלס|מבואת|תכנית/.test(v.name)))plans.push({...v,local:true});
+}
+const visits=project.stops.map((name,i)=>({name,group:'מקרוב · שש תחנות',stop:i,id:'stop'+i}));
+plans.push(...visits);
+const external=live.external;
+const medias=project.media.map((m,i)=>({...m,name:m.title,id:'m'+i,group:m.type==='video'?'סרטים':m.inside?'פנים':'חוץ'}));
+const lists={map:maps,plans,media:medias};
+const filters={map:{},plans:{},media:{}};
+let section='map',results=[],mounted='',selected={map:'',plans:null,media:null},expanded=false,failed=false,ready=false,frame,frameDoc,timeout,activeFlight=false;
+function notice(s,ms=4200){clearTimeout(timeout);$('notice').textContent=s;$('notice').hidden=!s;if(s&&ms)timeout=setTimeout(()=>notice(''),ms)}
+function hideSettings(){$('tuning').hidden=true;$('settings').setAttribute('aria-expanded','false')}
+function fold(open){
+ expanded=open;hideSettings();if(open)quick.open=false;
+ $('dock').classList.toggle('expanded',open);
+ body.classList.toggle('expanded',open);$('panel').hidden=!open;
+ $('fold').setAttribute('aria-expanded',String(open));
+ label($('fold'),open?'x':'list',open?'סגירת התפריט':'פתיחת התפריט');
+ for(const b of tabs)b.setAttribute('aria-expanded',String(b.dataset.key===section&&open));
+ if(open)highlight(true);
+}
+function norm(s){return s.normalize('NFKC').toLowerCase().replace(/[\u0591-\u05bd׳״'"]/g,'').replace(/[-־–·]/g,' ')}
+function highlight(scroll=false){
+ for(const row of $('rows').querySelectorAll('.row')){
+  const active=row.dataset.id===selected[section];
+  row.setAttribute('aria-current',String(active));
+  if(active&&scroll&&!$('panel').hidden){
+   const box=$('rows').getBoundingClientRect(),r=row.getBoundingClientRect();
+   if(r.top<box.top||r.bottom>box.bottom)$('rows').scrollTop+=r.top-box.top-box.height*.32;
+  }
+ }
+}
+function choice(x){return !x.local&&!Number.isInteger(x.stop)&&section==='plans'&&external}
+function draw(filterChanged=false){
+ const {text='',group=''}=filters[section];
+ $('clear').hidden=!text;
+ const words=norm(text).trim().split(/\s+/).filter(Boolean);
+ const clusters=new Map();
+ results=[];
+ for(const record of lists[section]){
+  if(group&&group!==record.group)continue;
+  const key=norm([record.name,record.group,record.type==='video'?'וידאו סרטון':'',record.moving?'מסלול':''].join(' '));
+  if(!words.every(t=>key.includes(t)))continue;
+  if(!clusters.has(record.group))clusters.set(record.group,[]);
+  clusters.get(record.group).push(record);
+ }
+ const out=document.createDocumentFragment();
+ for(const [name,list] of clusters){
+  if(!group)out.append(node('h2',name));
+  for(const x of list){
+   results.push(x);
+   const link=choice(x),r=node(link?'a':'button',null,'row');
+   if(link){r.href=x.web;r.target='_blank';r.rel='noopener noreferrer';r.title='פתיחה באתר המקור';}
+   else r.onclick=()=>activate(x);
+   r.dataset.id=x.id;
+   if(section==='media'){
+    const thumb=node('img');thumb.loading='lazy';thumb.src=live.mediaURL(x.poster||x.src);thumb.alt='';r.append(thumb);
+   }else r.append(icon(x.id==='flight'||x.id==='drone'?'drone':x.moving?'play':section==='plans'?'layers':x.id===''?'home':'view'));
+   const span=node('span',x.name);
+   if(section==='media'&&x.type==='video'){span.append(node('small',x.duration||'סרט AI'));r.append(icon('play'))}
+   r.append(span);
+   if(link){const ext=icon('ext');ext.classList.add('ext');r.append(ext)}
+   out.append(r);
+  }
+ }
+ if(!results.length){
+  const p=node('p','אין תוצאות מתאימות');const clear=node('button','ניקוי סינון');
+  clear.onclick=()=>{filters[section]={};render()};p.append(node('br'),clear);out.append(p)
+ }
+ $('count').textContent=results.length+' מתוך '+lists[section].length;
+ $('rows').replaceChildren(out);$('rows').scrollTop=0;
+ if(section==='media'){
+  if(filterChanged&&results.length&&!results.some(x=>x.id===mounted))showMedia(results[0],false);
+  $('prev').hidden=$('next').hidden=results.length<2;
+ }
+ highlight();
+}
+function render(){
+ const f=filters[section];
+ for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.key===section));
+ const media=section==='media';
+ $('query').value=f.text||'';
+ $('query').placeholder={map:'חיפוש מבט או מסלול',plans:'חיפוש קומה או חלל',media:'חיפוש בהדמיות'}[section];
+ const groups=[...new Set(lists[section].map(m=>m.group))];
+ $('group').replaceChildren(new Option(section==='map'?'כל האזורים':'כל הקבוצות',''),...groups.map(g=>new Option(g,g)));
+ $('group').value=f.group||'';$('group').hidden=media;
+ $('chips').replaceChildren();$('chips').hidden=!media;
+ if(media)for(const g of ['',...['חוץ','סרטים','פנים'].filter(x=>groups.includes(x))]){
+  const chip=node('button',g||'הכול');chip.setAttribute('aria-pressed',String((f.group||'')===g));
+  chip.onclick=()=>{f.group=g;render();const result=results[0];if(result&&!results.some(m=>m.id===mounted))showMedia(result,false)};
+  $('chips').append(chip);
+ }
+ draw()
+}
+function clean(){
+ $('layers').querySelector('video')?.pause();
+ frame=null;frameDoc=null;
+ $('layers').replaceChildren();$('layers').hidden=true;$('layers').classList.remove('cover');
+ body.classList.remove('native','video');
+ $('native').hidden=$('pages').hidden=true;mounted='';notice('');
+}
+function pause(){
+ if($('turn').getAttribute('aria-pressed')==='true')$('turn').click();
+ if($('pause').getAttribute('aria-pressed')==='true')$('pause').click();
+ window.dispatchEvent(new Event('tour:pause'));window.droneFlight?.pause();
+}
+function change(mode,open=true){
+ if(failed&&mode==='map'){notice('המודל דורש תמיכה בתלת־ממד. ההדמיות זמינות כאן.');return}
+ const same=section===mode;
+ section=mode;
+ if(mode!=='map')pause();
+ clean();
+ body.dataset.mode=mode;
+ $('back').hidden=mode==='map'||failed;
+ render();fold(open);
+ if(mode==='media')showMedia(results.find(x=>x.id===selected.media)||results.find(x=>x.src===project.cover)||results[0]||medias.find(x=>x.src===project.cover),false);
+ if(mode==='plans'&&!same){selected.plans=null;highlight()}
+ if(mode==='map')sync();
+}
+function goView(x){
+ if(!ready){notice('המודל עדיין נטען');return}
+ if(activeFlight)window.droneFlight?.stop();
+ if(x.id==='flight'){
+  if(window.droneFlight){window.droneFlight.play();fold(false)}
+  else notice('טיסת הרחפן אינה זמינה במצב הזה');
+  return;
+ }
+ if(x.id==='drive'&&pid!=='rail'){
+  if(body.dataset.driving!=='yes')$('drive').click();
+ }else if(x.id==='ramp43'){location.href='?q='+$('quality').value+'&view=drive&station=43&play=0#heller';return}
+ else if(x.idx===-1)$('reset').click();
+ else{$('angles').value=String(x.idx);$('angles').dispatchEvent(new Event('change',{bubbles:true}))}
+ selected.map=x.id;highlight();
+ if(compact.matches||x.moving)fold(false)
+}
+function showMedia(x,play){
+ if(!x)return;
+ clean();const video=x.type==='video';
+ const el=node(video?'video':'img');el.setAttribute('aria-label',x.name);
+ if(video){
+  el.controls=true;el.playsInline=true;el.muted=true;
+  el.poster=live.mediaURL(x.poster);el.preload='metadata';body.classList.add('video');
+ }else{
+  el.alt=x.name;
+  el.onclick=()=>{if(expanded)fold(false);else $('layers').classList.toggle('cover')};
+  let start;
+  el.onpointerdown=e=>{start=e.clientX};
+  el.onpointerup=e=>{if(start!=null&&Math.abs(e.clientX-start)>48)step(e.clientX>start?1:-1);start=null};
+ }
+ el.onerror=()=>{if(el.isConnected)notice('לא ניתן לפתוח את הקובץ. אפשר לבחור הדמיה אחרת.',0)};
+ $('layers').append(el);$('layers').hidden=false;el.src=live.mediaURL(x.src);
+ mounted=selected.media=x.id;
+ $('pages').hidden=false;$('caption').textContent=x.name+' · AI';
+ $('prev').hidden=$('next').hidden=results.length<2;
+ if(video&&play)el.play().catch(()=>{});
+ if(play)fold(false);highlight(true)
+}
+function step(delta){
+ const options=section==='media'?results:visits;
+ if(!options.length)return;
+ const x=options[(options.findIndex(m=>m.id===mounted)+delta+options.length)%options.length];
+ if(section==='media')showMedia(x,true);else showLayer(x);
+}
+function showLayer(x){
+ if(x.local){change('map',false);goView(x);return}
+ const near=Number.isInteger(x.stop);
+ if(near&&frame&&mounted.startsWith('stop')){
+  frame.contentWindow.postMessage({type:'visit',stop:x.stop},'*');
+  selected.plans=mounted=x.id;$('caption').textContent=x.name;highlight();
+  if(compact.matches)fold(false);
+  return;
+ }
+ clean();mounted=selected.plans=x.id;highlight();
+ if(compact.matches)fold(false);
+ const iframe=node('iframe');frame=iframe;iframe.title=x.name;iframe.allow='fullscreen';
+ iframe.onload=()=>{
+  if(frame!==iframe||near)return;
+  let d;try{d=iframe.contentDocument}catch{}
+  if(!d){notice('להצגת הכלים המקומיים יש לפתוח דרך מפעיל הפרויקטים',4500);return}
+  frameDoc=d;
+  const link=d.createElement('link');link.rel='stylesheet';link.href=live.layerCSS;d.head.append(link);
+  d.documentElement.dataset.surface=pid;
+  const walk=d.querySelector('#walk-frame');
+  if(walk){
+   const dress=()=>{
+    const doc=walk.contentDocument;
+    if(!doc?.head||!doc.querySelector('#map-card')||doc.documentElement.dataset.surface)return;
+    doc.documentElement.dataset.surface='walk';
+    doc.head.append(link.cloneNode());
+   };
+   walk.addEventListener('load',dress);dress();
+   new MutationObserver(()=>walk.contentDocument?.documentElement.classList.toggle('original',d.documentElement.classList.contains('original'))).observe(d.documentElement,{attributes:true,attributeFilter:['class']});
+  }
+  $('native').hidden=false;
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back()}},true);
+  iframe.contentWindow.dispatchEvent(new Event('resize'));
+  link.onload=()=>iframe.contentWindow?.dispatchEvent(new Event('resize'));
+ };
+ iframe.src=near?'../inside/'+pid+'/model.html#'+x.stop:x.layer;
+ $('layers').append(iframe);$('layers').hidden=false;
+ if(near){$('pages').hidden=false;$('prev').hidden=$('next').hidden=false;$('caption').textContent=x.name}
+}
+window.addEventListener('message',e=>{
+ if(!frame||frame.contentWindow!==e.source||!mounted.startsWith('stop'))return;
+ const msg=e.data;
+ if(msg?.type==='failure'){change('media');notice('המבט לא נטען. אפשר לבחור הדמיה אחרת.');return}
+ if(msg?.type==='exit'){back();return}
+ if(msg?.type==='camera'&&visits[+msg.stop]){mounted=selected.plans=visits[+msg.stop].id;$('caption').textContent=visits[+msg.stop].name;highlight()}
+});
+function activate(x){
+ if(section==='media')showMedia(x,true);else if(section==='plans')showLayer(x);else goView(x);
+}
+function resetNative(){if(!frameDoc)return;body.classList.toggle('native');frameDoc.documentElement.classList.toggle('original',body.classList.contains('native'));frame.contentWindow.dispatchEvent(new Event('resize'));$('native').title=body.classList.contains('native')?'סגירת כלי הקומה':'כלי הקומה';if(body.classList.contains('native'))fold(false)}
+function back(){
+ if(body.classList.contains('native')){resetNative();return}
+ if(section!=='map'&&!failed)change('map',false);else fold(false);
+ $('fold').focus({preventScroll:true});
+}
+function sync(state){
+ ready=body.dataset.ready==='yes'||!!state?.ready;
+ if(!ready)return;
+ $('loading').hidden=true;$('air').hidden=!window.droneFlight&&pid!=='rail';
+ $('spin').hidden=$('turn').hidden||$('turn').disabled;
+ $('spin').setAttribute('aria-pressed',$('turn').getAttribute('aria-pressed')||'false');
+ const k=$('angles').value;
+ selected.map=activeFlight?'flight':(body.dataset.driving==='yes'&&k===''?'drive':k===''?'':model.presets[+k]?.id);
+ if(section==='map')highlight();
+}
+function failure(){
+ if(failed)return;failed=true;ready=false;body.classList.add('failed');$('loading').hidden=true;
+ change('media',false);notice('תלת־ממד לא זמין כרגע. אפשר לדפדף בתמונות ובסרטים.',6500)
+}
+$('query').oninput=e=>{filters[section].text=e.target.value;draw(true)};
+$('group').onchange=e=>{filters[section].group=e.target.value;draw()};
+$('clear').onclick=()=>{$('query').value='';filters[section].text='';draw();$('query').focus()};
+$('fold').onclick=()=>fold(!expanded);
+for(const b of tabs)b.onclick=()=>{if(b.dataset.key===section)fold(!expanded);else change(b.dataset.key)};
+$('settings').onclick=()=>{const open=$('tuning').hidden;$('tuning').hidden=!open;$('settings').setAttribute('aria-expanded',String(open))};
+$('spin').onclick=()=>$('turn').click();
+$('recenter').onclick=()=>{if(activeFlight)window.droneFlight.stop();$('reset').click();sync()};
+$('air').onclick=()=>goView(maps.find(v=>v.id===(pid==='rail'?'drone':'flight')));
+$('screen').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{notice('מסך מלא אינו זמין בדפדפן הזה')}
+};
+if(!document.fullscreenEnabled)$('screen').hidden=true;
+document.addEventListener('fullscreenchange',()=>label($('screen'),document.fullscreenElement?'small':'full',document.fullscreenElement?'יציאה ממסך מלא':'מסך מלא'));
+$('back').onclick=()=>change('map',false);$('native').onclick=resetNative;
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+window.addEventListener('tour:flight',({detail:d})=>{
+ if(activeFlight!==d.active){activeFlight=d.active;body.classList.toggle('flying',activeFlight);sync()}
+ $('flight').hidden=!d.active;
+ if(!d.active)return;
+ $('elapsed').max=d.duration;$('elapsed').value=d.time;
+ const stamp=clock(d.time)+' / '+clock(d.duration);
+ if($('timer').textContent!==stamp)$('timer').textContent=stamp;
+ const b=$('flyToggle');
+ if(b.dataset.playing!==String(d.playing)){label(b,d.playing?'pause':'play',d.playing?'השהיה':'הפעלה');b.dataset.playing=String(d.playing)}
+});
+$('flyToggle').onclick=()=>{const f=window.droneFlight;if(f.playing)f.pause();else f.play()};
+$('land').onclick=()=>window.droneFlight.stop();$('elapsed').oninput=e=>window.droneFlight.seek(+e.target.value);
+document.addEventListener('pointerdown',e=>{
+ if(!$('edge').contains(e.target))hideSettings();
+ if(!quick.contains(e.target))quick.open=false;
+ if(expanded&&e.target.tagName==='CANVAS')fold(false);
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(quick.open){quick.open=false;summary.focus();return}
+  if(!$('tuning').hidden){hideSettings();return}
+  if(expanded||section!=='map'){e.stopImmediatePropagation();if(expanded)fold(false);else back();return}
+  if(activeFlight)window.droneFlight.stop();
+  else if(pid==='rail'&&body.dataset.driving==='yes'){e.stopImmediatePropagation();$('drive').click()}
+ }
+ if(section!=='map'&&e.code==='Space'&&e.target===body){e.preventDefault();e.stopImmediatePropagation();return}
+ if(e.target.matches('input,select,video')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='/'){e.preventDefault();fold(true);$('query').focus()}
+ if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!$('pages').hidden){e.preventDefault();step(e.key==='ArrowLeft'?1:-1)}
+},true);
+window.addEventListener('tour:view',e=>sync(e.detail));
+new MutationObserver(()=>{if(body.dataset.ready==='error')failure();else sync()}).observe(body,{attributes:true,attributeFilter:['data-ready','data-driving','data-view-ready']});
+new MutationObserver(()=>sync()).observe($('turn'),{attributes:true,attributeFilter:['aria-pressed','disabled','hidden']});
+$('walkpoints').addEventListener('click',()=>requestAnimationFrame(()=>sync()));
+window.addEventListener('pagehide',()=>{pause();$('layers').querySelector('video')?.pause()});
+compact.addEventListener('change',()=>fold(!compact.matches&&section==='map'));
+render();fold(!compact.matches&&!new URLSearchParams(location.search).has('view'));
+if(live.media)change('media');
+else if(live.source>=0){change('plans',false);showLayer(plans[live.source])}
+setTimeout(()=>{if(!ready&&!failed&&section==='map')notice('המודל עדיין בטעינה. אפשר לפתוח הדמיות AI בינתיים.')},12000);
+})();
