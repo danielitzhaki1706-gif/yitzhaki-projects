@@ -1,0 +1,52 @@
+/* Shared stage, quiet edge controls, work surfaces independent of the rendering profile. */
+:root{--pine:#153f3d;--metal:#ac7846;--ink:#142e2d;--fog:rgb(249 249 243 / 95%);--sand:#ede4d3}
+.outside09{display:inline-flex;gap:6px;align-items:center;border:1px solid #c4ceca;border-radius:7px;font-size:13px;color:var(--pine);text-decoration:none;min-height:35px;padding:5px 10px}
+.outside09 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.outside09:hover{background:var(--sand)}
+#camera09{max-width:100%}
+#image09:not([hidden]){position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6;background:#0d1b20a3}
+#overlay09{position:absolute;object-fit:fill;max-width:none;max-height:none;pointer-events:none;outline:1px solid #f2e7d8a8}
+#still-note{position:absolute;bottom:var(--photo-edge,100px);right:18px;background:#0a2929f7;color:ivory;padding:6px 12px;border-radius:5px;font-size:13px}
+#still09{position:absolute;inset:auto auto 89px 50%;transform:translateX(-50%);min-height:38px;padding:8px 18px;border:0;border-radius:9px;z-index:10;font:600 13px Heebo,sans-serif;background:#ffe0ad;color:#2e2d29;box-shadow:0 3px 14px #061c1c24}
+#still09:hover,#still09[aria-pressed=true]{color:white;background:var(--pine)}
+#app:is(.stacked,.cutactive) #still09,#app:not([data-state=ready]) #still09,#app:has(.choices-open,.sidebar.open,#source-panel:not([hidden]),#studio:not([hidden]),#walkbar:not([hidden])) #still09{display:none}
+#app:has(#image09:not([hidden])) :is(.scene-caption,.exposure-note){visibility:hidden}
+.app:has(.camera-preset[data-camera-preset^=shot-]) .camera-preset{padding-inline:7px}
+@media(max-width:1149px){
+ .workspace-toolbar{gap:6px}
+ .outside09{padding:5px;min-height:34px;min-width:34px;justify-content:center}
+ .outside09 span{display:none}
+ #still09{bottom:max(81px, calc(65px + env(safe-area-inset-bottom)));padding:7px 14px}
+ #still-note{font-size:11px;right:8px;bottom:135px}
+ #app:has(#still09:not([hidden])) .scene-caption{display:none}
+}
+@media(max-width:370px){
+ .workspace-toolbar{gap:3px}
+ .outside09{padding:3px;min-height:34px}
+ #still09{left:60%;bottom:76px}
+}
+@media(max-height:540px){
+ #still09{bottom:68px}
+ #still-note{display:none}
+}
+#app #camera-presets:not(.choices-open) .camera-preset[aria-pressed=true]{background:var(--pine)}
+#app #model-panel:not(:fullscreen) .camera-preset[data-camera-preset^=shot-]{border:1px solid #ac784688}
+:focus-visible{outline:3px solid #dab57c;outline-offset:2px}#progress09:not([hidden]){display:flex;direction:ltr;align-items:center;gap:8px;grid-column:1/-1}
+#progress09 button{width:42px;min-height:36px;font-size:19px}
+#path09{min-width:0;accent-color:var(--pine);flex:1;height:32px;cursor:pointer;touch-action:pan-y}
+#walkbar:has(#progress09:not([hidden])) #walkinfo{font-variant-numeric:tabular-nums;direction:ltr}
+#walkbar #playwalk{min-width:53px}
+#walkbar #playwalk[aria-label^="עצירת"]{background:var(--pine);color:#ffedce}
+@media(max-height:540px){
+ #walkbar:not([hidden]){bottom:8px}
+ .app:has(#walkbar:not([hidden])) :is(.bottom-bar,.scene-caption,#stops08){display:none}
+}
+#app[data-state=error] #fallback-gallery,#app[data-state=error] #retry-button{
+ position:relative;z-index:55;pointer-events:auto;touch-action:manipulation
+}
+
+/* Keep the entire floor plate clear on narrow portrait screens. */
+@media(max-width:580px) and (min-height:640px) and (orientation:portrait){
+ #view-pad{grid-auto-flow:column;top:calc(160px + env(safe-area-inset-top));transform:none}
+ #view-pad button{width:40px;height:40px}
+}

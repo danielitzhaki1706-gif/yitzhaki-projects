@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="noindex,nofollow" name="robots"/>
+<title>פרוייקטי יצחקי</title>
+<link href="data:," rel="icon"/>
+<link href="viewer.css" rel="stylesheet"/>
+
+<script src="assets/catalog.js"></script>
+<script>
+window.STUDIO_PACKED=true;
+window.SINGLE_PROJECT='mazkeret';
+(()=>{
+const params=new URLSearchParams(location.search);
+const film=false,gray=params.get('gray')==='1';
+const modes={
+ morning:{direction:[172,88,-105],sun:0xffdeae,intensity:3.08,environment:1.05,hemi:.94,exposure:.93,horizon:[241,235,216],zenith:[78,151,206],lower:[119,134,135],glow:1,cloud:.83},
+ day:{direction:[103,176,132],sun:0xffe9cf,intensity:3.35,environment:.86,hemi:.81,exposure:.91,horizon:[222,230,234],zenith:[42,103,161],lower:[124,144,146],glow:.89,cloud:1},
+ gold:{direction:[154,77,105],sun:0xffcb90,intensity:3.82,environment:.64,hemi:.74,exposure:.94,horizon:[243,223,201],zenith:[48,97,146],lower:[143,131,114],glow:1.05,cloud:.79},
+ night:{direction:[-25,131,148],sun:0x99beff,intensity:.82,environment:.24,hemi:.27,exposure:.96,horizon:[84,107,143],zenith:[13,28,60],lower:[25,45,63],glow:.025,cloud:.086}
+};
+const levels={low:[.94,1024,1.6],medium:[1.34,2048,2.7],high:[1.51,4096,4],ultra:[1.95,4096,6.6],cinematic:[2.25,4096,9.5]};
+const selected=params.get('quality')||({lite:'medium',eco:'low',full:'high'})[params.get('q')];
+const quality=Object.hasOwn(levels,selected)?selected:(matchMedia('(max-width:860px),(pointer:coarse)').matches?'medium':'high');
+const [density,shadow,cap]=levels[quality],time=Object.hasOwn(modes,params.get('light'))?params.get('light'):'day';
+window.profile07={film,gray,quality,modes,time,light:modes[time],shadow,full:!['low','medium'].includes(quality),ratio:()=>film?1:Math.min(density,Math.sqrt(cap*1e6/Math.max(1,innerWidth*innerHeight)))};
+if(film)document.documentElement.classList.add('film');
+})();
+
+</script>
+<link href="atelier.css" rel="stylesheet"/>
+</head>
+<body data-kind="tours" data-mode="map">
+<div id="hud"><strong id="name"></strong><select aria-label="איכות המודל" id="quality"><option value="lite">צפייה קלה</option><option title="הפחתת רזולוציה בתנועה בלבד. עצירה מחזירה חדות מלאה." value="eco">תנועה חסכונית</option><option value="full">פירוט מלא</option></select><select aria-label="בחירת נקודת מבט" id="angles"><option value="">מבט כללי</option></select><button aria-pressed="false" hidden="" id="drive">נסיעה לחניון</button><button hidden="" id="direction">נסיעה החוצה</button><button aria-pressed="false" hidden="" id="surround">סביבת הרחוב</button><button aria-pressed="false" hidden="" id="streetmap"></button><button id="reset">מבט פתיחה</button><button aria-pressed="false" id="turn">סיבוב אוטומטי</button></div><nav aria-label="מבטים נבחרים" hidden="" id="walkpoints"></nav><div hidden="" id="trip"><button aria-pressed="false" id="pause">השהיה</button><b id="place"></b><span id="metric"></span><input aria-label="מרחק נסיעה במטרים" id="station" min="0" type="range"/></div><div id="status" role="status">בטעינה…</div><div id="err"></div>
+<div id="loading"><img alt="" src="../media/day-corner.webp"/><span>טוען את הסיור במזכרת בתיה</span></div>
+
+<div hidden="" id="notice" role="alert"></div>
+<div id="dock">
+<div class="top glass">
+<button aria-controls="panel" aria-expanded="false" data-i="list" id="fold" title="בחירת נקודת מבט">כל המבטים</button></div>
+
+<aside class="glass" hidden="" id="panel">
+<div class="filter">
+<div class="finder"><i data-i="search"></i><input aria-label="חיפוש בפרויקט" autocomplete="off" id="query" placeholder="חיפוש קומה, חדר או מסלול" type="search"/><button aria-label="ניקוי חיפוש" data-i="x" hidden="" id="clear"></button></div>
+<div class="facets"><select aria-label="סינון לפי אזור" id="group"></select><span aria-live="polite" id="count"></span></div>
+
+</div>
+<div id="rows"></div>
+</aside>
+</div>
+<div id="edge">
+<div class="glass" id="tools">
+
+<button aria-label="מבט פתיחה" data-i="home" id="recenter" title="מבט פתיחה"></button>
+<button aria-label="סיבוב אוטומטי" aria-pressed="false" data-i="spin" id="spin" title="סיבוב אוטומטי"></button>
+<button aria-controls="tuning" aria-expanded="false" aria-label="איכות תצוגה" data-i="tune" id="settings" title="איכות תצוגה"></button>
+</div>
+<div class="glass" hidden="" id="tuning"><label for="quality">איכות התצוגה</label></div>
+
+
+
+</div>
+<div id="bottom">
+<div class="glass" hidden="" id="flight"><button aria-label="הפעלת טיסה" data-i="play" id="flyToggle"></button>
+<input aria-label="זמן הטיסה" dir="ltr" id="elapsed" min="0" step=".1" type="range" value="0"/><output dir="ltr" id="timer"></output>
+<button aria-label="סיום הטיסה" data-i="x" id="land"></button></div>
+
+<div class="glass" id="travel"></div>
+</div>
+<div id="details07">
+<label for="profiles">רמת פירוט</label>
+<select id="profiles"><option value="low">חסכונית · Low</option><option value="medium">רגילה · Medium</option><option value="high">גבוהה · High</option><option value="ultra">מרבית · Ultra</option><option value="cinematic">צילום · Cinematic</option></select>
+<label for="daylight">תאורה להמחשה</label>
+<select id="daylight"><option value="morning">בוקר</option><option value="day">אור יום</option><option value="gold">שעת זהב</option><option value="night">ערב</option></select>
+<button aria-pressed="true" id="furniture">ריהוט דירות ותצוגה</button>
+<button aria-pressed="false" id="clay">מודל אפור</button>
+<button id="save-image">שמירת תמונה</button>
+
+
+
+</div>
+<nav aria-label="תחנות עיקריות" class="glass" id="route07">
+<button data-goto="street">רחוב</button><button data-goto="residential-walk">כניסה</button><button data-goto="residential-hall">מבואה</button><button data-goto="east202">דירה</button><button data-goto="explode">פירוק</button><button data-goto="section">חתך</button>
+</nav>
+<div class="glass" hidden="" id="walk07">
+<button aria-label="צעד שמאלה" data-step="left">←</button><button aria-label="צעד קדימה" data-step="forward">↑</button><button aria-label="צעד אחורה" data-step="back">↓</button><button aria-label="צעד ימינה" data-step="right">→</button>
+</div>
+<div class="glass" id="time07">
+<select aria-label="בחירת תאורה להמחשה" id="sky-select"><option value="morning">בוקר</option><option value="day">אור יום</option><option value="gold">שעת זהב</option><option value="night">ערב</option></select>
+</div>
+
+<nav aria-label="תחנות בדירה" class="glass" hidden="" id="rooms07"><button data-goto="room-living">סלון</button><button data-goto="room-bed">שינה</button><button data-goto="room-kitchen">מטבח</button><button data-goto="room-bath">רחצה</button><button aria-pressed="true" id="room-bare">הסרת ריהוט</button></nav>
+
+
+
+<div hidden="" id="warning07" role="status"></div>
+<script src="viewer.js"></script>
+<script src="assets/model-bundle.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+
+.masthead .identity,.workspace-toolbar,.header-meta,.tour-visit,.limitations,.project-note,.sidebar-foot,
+#source-panel,#source-toggle,#source-status,#gallery-panel,#gallery-tab,#fallback-gallery,#studio .pair:empty,
+#image-dialog,#return09,.main-footer{display:none!important}
+#app .masthead{width:max-content!important;max-width:calc(100% - 100px);right:12px!important;left:auto!important;display:flex!important}
+#app .masthead #nav-toggle{display:flex!important;min-height:42px}
+#app .masthead{height:auto!important;min-height:0!important;padding:5px!important;border-radius:10px!important}
+@media(max-width:700px){#app .model-view-tools{margin-left:0!important;max-width:calc(100% - 16px)!important}
+#app .model-view-tools .fullscreen-button{min-height:43px}
+#app #camera-strip{flex:1}}
+#app #studio .pair:not(:has(button)){display:none!important}
+#app .model-view-tools{margin-left:72px;max-width:calc(100% - 100px)}

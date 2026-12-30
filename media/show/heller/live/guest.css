@@ -1,0 +1,26 @@
+
+.atelier-masthead,.identity,#site-sources,.signature,.evidence,#s7-link,#detail-actions,#gallery-panel,
+#plan-view,#render-gallery,#s7-collection,.fs-source-actions,.fs-evidence,.revision-review-link,
+.tabs [data-tab=gallery],.fs-mode[data-mode=compare],.fs-mode[data-mode=source] {display:none!important}
+body[data-experience] header.topbar{left:96px!important}
+@media(min-width:920px){body[data-experience] header.topbar{justify-content:flex-start;left:auto!important;width:max-content;right:16px!important}
+body[data-experience] .topbar .header-actions{margin:0 auto 0 0}}
+@media(min-width:701px) and (max-width:919px){body[data-experience] header.topbar{gap:4px!important;display:flex;padding:4px 8px!important;height:62px!important}
+body[data-experience] .topbar button{padding-inline:7px!important;font-size:12px!important}}
+body.walk-guest>header{margin-left:92px}
+#osm-guest{display:none}
+body[data-tab=building]:not(.clean-view) #osm-guest, body[data-tab=tour]:not(.clean-view) #osm-guest{display:block;position:fixed;bottom:8px;left:10px;z-index:2;padding:3px 6px;font:10px/1.2 Arial,sans-serif;background:#fffe;border-radius:5px;color:#183a3e;text-decoration:none}
+@media(max-width:1080px){#osm-guest{bottom:112px!important}}
+@media(max-width:700px){#osm-guest{bottom:135px!important}}
+@media(max-height:500px){#osm-guest{bottom:75px!important}}
+body[data-tab=walk] .topbar {display:none!important}
+@media(max-width:700px){
+body[data-experience]:not([data-tab=walk]):not(.clean-view) header.topbar{left:96px!important;right:6px!important;width:auto!important;display:grid!important;grid-template-rows:42px 45px!important;grid-template-columns:1fr!important;padding:6px!important;gap:4px!important;height:104px!important}
+body[data-experience] header.topbar .header-actions{grid-column:1;grid-row:1;justify-content:flex-start;display:flex;gap:4px;min-width:0}
+body[data-experience] header.topbar .header-actions button{flex:1;max-width:110px;min-height:42px}
+body[data-experience] header.topbar .tabs{grid-column:1;grid-row:2;display:flex;width:100%!important;max-width:none!important;height:46px!important}
+body[data-experience] header.topbar .tabs button{padding-inline:2px!important;flex:1;min-width:0}
+body[data-experience] .site-compass {display:none!important}
+body[data-experience] .topbar .tabs{flex:1;min-width:0}
+body[data-experience] .topbar button{font-size:12px!important;padding-inline:6px!important}
+}

@@ -1,0 +1,80 @@
+#loading>div:has(small){display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:4px;max-width:90vw;line-height:1.4}
+#loading>div .spinner{grid-row:1/3}
+#loading p#load-message{font-size:15px;margin:0;text-align:start}
+#loading>div small{font-size:13px;color:#385449;text-align:start}
+body[data-tab=building] #experience-dock [aria-pressed=true]{text-shadow:none}
+/* 08 · The stage stays edge-to-edge; controls share the gallery's pine / brass palette. */
+:root{--s7-ink:#15332c;--s7-paper:#fcfbf7f5;--s7-muted:#39584f;--s7-rule:#d5dbd4;--pine:#12312b;--brass:#d9b988;--mist:#e9eee9}
+body .topbar{background:var(--s7-paper);border:1px solid #fffffff0;border-radius:12px;box-shadow:0 4px 20px #142e281a}
+body .identity :is(strong,small),body .identity .mark{color:var(--pine)}
+body .topbar .tabs{background:var(--mist);border-color:#d4dcd6;padding:3px}
+body .topbar .tabs button{color:#34534b}
+body .topbar .tabs button[aria-pressed=true],body #explore-toggle,body #s7-stack-open,body #s7-to-floor:not(:disabled){background:var(--pine);color:#fff}
+body[data-tab=building] .atelier-masthead{display:none}
+body[data-tab=building] .stage-heading{top:92px;right:20px}
+body[data-tab=building] .view-details summary{font-size:13px;line-height:24px;background:var(--s7-paper)}
+body[data-tab=building] .presentation-tools{left:20px;top:92px}
+body[data-tab=building] #experience-dock:not([hidden]){
+ display:flex;gap:9px;bottom:max(18px,env(safe-area-inset-bottom));min-height:0;height:auto;max-width:calc(100vw - 26px);width:fit-content;
+ background:rgba(12,34,29,.93);box-shadow:0 6px 24px #0b171c30;border:1px solid #ffffff43;border-radius:13px;padding:7px;align-items:center;
+}
+body #experience-dock .experience-scenes{display:flex;gap:2px}
+body #experience-dock .experience-scene:not(:has(img)){width:auto;min-width:65px;padding:5px 12px;align-items:center;gap:0}
+body #experience-dock :is(.experience-scene:not(:has(img)),.experience-lighting button,#cinematic-play){min-height:44px;background:none;color:#f8f7ef;border:1px solid transparent;font:500 14px/1.25 Heebo,Arial,sans-serif;box-shadow:none}
+body #experience-dock .experience-scene:not(:has(img)) span{font:inherit;line-height:1.15;white-space:nowrap;letter-spacing:normal}
+body #experience-dock .experience-scene:not(:has(img)) .scene-number{display:none}
+body #experience-dock .experience-divider{background:#ffffff35;height:28px}
+body #experience-dock .experience-lighting{display:flex;align-items:center;gap:1px;padding:0;background:transparent;box-shadow:none}
+body #experience-dock .experience-lighting button{padding:5px 10px;min-width:42px;gap:6px;display:flex;align-items:center;justify-content:center}
+body #experience-dock .experience-lighting button:before{content:'';width:9px;height:9px;flex:none;border:1px solid #ffffff80;border-radius:50%;background:#a9d0e4}
+body #experience-dock .experience-lighting [data-look=morning]:before{background:#ffe5b5}
+body #experience-dock .experience-lighting [data-look=golden]:before{background:#e3a14a}
+body #experience-dock .experience-lighting [data-look=twilight]:before{background:#566892}
+body #experience-dock :is(.experience-scene:not(:has(img)),.experience-lighting button,#cinematic-play):hover{background:#ffffff18;border-color:#ffffff4f}
+body #experience-dock :is(.experience-scene:not(:has(img)),.experience-lighting button,#cinematic-play)[aria-pressed=true]{background:#f6f1e6;color:var(--pine)}
+body #experience-dock .experience-lighting button[aria-pressed=true]:before{border-color:#2242384f}
+body #experience-dock #cinematic-play{border-color:#ffffff40;padding-inline:11px;gap:7px}
+body #experience-dock #cinematic-play span:first-child{font:500 18px/1 Heebo,sans-serif;color:#eecf9e}
+body #experience-dock #cinematic-play[aria-pressed=true] span:first-child{color:inherit}
+body[data-tab=building] #interaction-hint{display:none}
+body[data-tab=building] #stage-footer{bottom:18px}
+body[data-tab=building] #stage-footer #fit{min-height:42px;font-size:13px}
+#s7-tools::backdrop{background:#122a2354}
+#s7-collection #s7-cards strong{background:linear-gradient(transparent,rgba(7,23,18,.79));color:white}
+#s7-collection #s7-cards a:focus-visible{outline-offset:-4px}
+@media(min-width:761px){
+ body .topbar{height:62px;inset:12px 16px auto}
+ body .topbar .tabs{height:50px}
+}
+@media(min-width:761px) and (max-width:1130px){
+ body #experience-dock .experience-scene:not(:has(img)){padding:5px;min-width:58px}
+ body #experience-dock .experience-lighting button{padding-inline:6px;min-width:38px}
+ body[data-tab=building] #stage-footer{bottom:95px}
+}
+@media(max-width:760px) and (min-height:571px){
+ body[data-tab=building] .presentation-tools{top:129px;left:10px}
+ body[data-tab=building] #experience-dock:not([hidden]){inset:auto auto max(10px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 4px;padding:5px;width:min(calc(100vw - 16px),510px);max-width:none}
+ body[data-tab=building] #experience-dock .experience-scenes{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;padding:0}
+ body[data-tab=building] #experience-dock .experience-scene:not(:has(img)){width:100%;min-width:0;height:44px;padding-inline:0;font-size:13px}
+ body[data-tab=building] #experience-dock .experience-divider{display:none}
+ body[data-tab=building] #experience-dock .experience-lighting{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-width:0;width:auto;gap:1px}
+ body[data-tab=building] #experience-dock .experience-lighting button{padding-inline:0;gap:4px;width:100%;font-size:13px}
+ body[data-tab=building] #experience-dock #cinematic-play{padding-inline:8px;gap:5px;font-size:13px}
+ body[data-tab=building] #stage-footer{bottom:max(124px,calc(env(safe-area-inset-bottom) + 114px))}
+}
+@media(max-width:369px){
+ body[data-tab=building] #experience-dock .experience-lighting button:before{display:none}
+ body[data-tab=building] #experience-dock .experience-scene:not(:has(img)){font-size:12px}
+ body[data-tab=building] #experience-dock #cinematic-play{font-size:12px;padding-inline:4px}
+}
+@media(max-height:570px){
+ body[data-tab=building] #experience-dock:not([hidden]){display:flex;width:max-content;flex-wrap:nowrap;gap:3px;bottom:6px;padding:4px;overflow-x:auto}
+ body[data-tab=building] #experience-dock .experience-scene:not(:has(img)){padding-inline:5px;min-width:60px}
+ body[data-tab=building] #experience-dock .experience-lighting button:before{display:none}
+ body[data-tab=building] #experience-dock .experience-lighting button{padding-inline:4px;min-width:42px}
+ body[data-tab=building] #experience-dock #cinematic-play{font-size:12px;padding-inline:6px}
+}
+body.clean-view[data-tab=building] #experience-dock,body.clean-view[data-tab=building] .topbar{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body[data-tab=building][data-look=twilight] .stage-heading .view-details summary{color:var(--pine);text-shadow:none}

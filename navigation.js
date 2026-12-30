@@ -4,7 +4,7 @@ const attr=document.documentElement.dataset;
 const host=attr.host||'';
 const portal=attr.portal||'../';
 const query=new URLSearchParams(location.search);
-const sites={heller:'/beit-heller-viewer/',rehovot:'/rehovot-elite/',rail:'/rehovot-rail-quarter/'};
+const sites={rehovot:'/rehovot-elite/',rail:'/rehovot-rail-quarter/'};
 const id=host||location.hash.slice(1);
 if(!window.PORTFOLIO[id]||!window.EDITION.some(x=>x.id===id)){
  location.replace(portal+'index.html');return;
@@ -36,6 +36,7 @@ if(host){
  }
 }
 if(embedded)for(const row of rows){
+ if(!row.web)continue;
  const target=new URL(nativeBase);
  target.search=new URL(row.web).search;
  row.layer=target.href;
@@ -49,5 +50,5 @@ function canonical(row){
 }
 window.liveSite={canonical,host,home:portal+'index.html#'+id,external:!embedded,source:sourceIndex,media:query.has('media'),id,
  mediaURL:file=>/^https:\/\//.test(file)?file:attr.local?('showroom/media/'+file):('../media/'+file),
- layerCSS:attr.local?'showroom/layers.css?v=2703':new URL('../layers.css?v=2703',document.baseURI).href};
+ layerCSS:attr.local?'showroom/layers.css?v=3012g':new URL('../layers.css?v=3012g',document.baseURI).href};
 })();
