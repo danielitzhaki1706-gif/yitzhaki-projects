@@ -1,12 +1,11 @@
 import {edition} from './edition.js';
-import {trimJoints} from './studio-joints.js';
 // Replace only the recorded precursors after validating every source identifier.
 // The correction is from the 07 master and its 100-05-A and 100-06-A audit.
 const asset=name=>new URL('./assets/studio/'+name,import.meta.url);
 let table;
 export async function applyShell(THREE,loader,root,scope){
- table??=fetch(asset('corrections.json')).then(r=>{if(!r.ok)throw Error('מפרט תיקוני המעטפת חסר');return r.json();});
- const [replacement,manifest]=await Promise.all([loader.loadAsync(asset(scope==='context'?'07h-courtyard.glb':'07h-shell.glb').href),table]);
+ table??=fetch(asset('corrections.json?v=1301')).then(r=>{if(!r.ok)throw Error('מפרט תיקוני המעטפת חסר');return r.json();});
+ const [replacement,manifest]=await Promise.all([loader.loadAsync(asset(scope==='context'?'07h-courtyard.glb?v=1301':'07h-shell.glb').href),table]);
  const byName=new Map();root.traverse(o=>{if(!byName.has(o.name))byName.set(o.name,o);});
  const lookup=n=>byName.get(THREE.PropertyBinding.sanitizeNodeName(n));
  const source=manifest[scope].map(lookup);
@@ -19,7 +18,6 @@ export async function applyShell(THREE,loader,root,scope){
  const names=source.map(m=>m.name);
  for(const o of source)o.removeFromParent();
  const patch=replacement.scene;patch.name='Studio 07 / '+scope;
- if(scope==='context')root.userData.s7Joints=trimJoints(THREE,patch);
  let count=0;
  patch.traverse(o=>{
   if(!o.isMesh)return;

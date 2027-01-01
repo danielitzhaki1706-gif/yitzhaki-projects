@@ -7,7 +7,7 @@ export function interiorRig(scene,invalidate){
  const rig=new THREE.Group();rig.name='Studio 07 · interior fill';scene.add(rig);
  const fill=[0xffe3bb,0xffebcb,0xfff3d7,0xffe2be].map(color=>{const light=new THREE.PointLight(color,0,9.5,2);rig.add(light);return light;});
  async function horizon(){
-  const response=await fetch(new URL('./assets/studio/horizon.bin',import.meta.url));
+  const response=await fetch(new URL('./assets/studio/horizon.bin?v=1301',import.meta.url));
   if(!response.ok)throw Error('מבט החוצה אינו זמין');
   const b=await response.arrayBuffer(),[nf,ni]=new Uint32Array(b,0,2),raw=new Float32Array(b,8,nf);
   if(b.byteLength!==8+nf*4+ni*4||nf%4)throw Error('מידות נתוני הסביבה אינן תקינות');
@@ -16,7 +16,7 @@ export function interiorRig(scene,invalidate){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(positions,3));
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,8+nf*4,ni),1));g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.computeVertexNormals();
   const material=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide,roughness:.91});
-  subject=new THREE.Mesh(g,material);subject.name='Studio 07 · mapped neighbours';subject.visible=office;scene.add(subject);invalidate();
+  subject=new THREE.Mesh(g,material);subject.name='Studio 07 · street and ground';subject.visible=office;scene.add(subject);invalidate();
  }
  function set(kind,level=19.55){
   office=kind==='office';if(office&&!request)request=horizon().catch(e=>console.warn(e.message));

@@ -1,4 +1,4 @@
-import {packs} from './pieces.js?v=1201';
+import {packs} from './pieces.js?v=1301';
 const pending=new Map();
 const basename=url=>new URL(url,document.baseURI).pathname.split('/').pop();
 const supported='DecompressionStream' in window && 'Worker' in window;
@@ -20,7 +20,7 @@ async function piece(url,priority){
     }catch(e){if(i)throw e}finally{clearTimeout(timeout)}
   }
 }
-// Share only compressed Blobs between the same-origin orbit and walk viewers.
+// Share only compressed Blobs between the preview and the embedded viewer.
 // Releasing the iframe frees decoded vertices and GPU memory.
 function archive(name,priority){
   if(!pending.has(name)){

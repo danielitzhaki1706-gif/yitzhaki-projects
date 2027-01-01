@@ -89,7 +89,7 @@ export function siteQuality(root,quality,invalidate){
  root.userData.site08.highResolution=!!p.u.h8Precision.value;
 }
 export async function siteLight(THREE,root,quality,invalidate){
- const response=await fetch(asset('site-contact.bin'));
+ const response=await fetch(asset('site-contact.bin?v=1301'));
  if(!response.ok)throw Error('חסר מיפוי צל לסביבה');
  const b=await response.arrayBuffer(),[x,z,w,h,r]=new Float32Array(b,0,5);
  if(b.byteLength!==20+w*h)throw Error('מיפוי צל לא תקין');

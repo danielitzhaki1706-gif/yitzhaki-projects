@@ -1,5 +1,5 @@
 // Context is always a scene sibling: it never changes building fit bounds,
-// floor clipping, or walking collisions. Acceptance is an explicit manifest
+// or floor clipping. Acceptance is an explicit manifest
 // flag, and source replacement happens only after the nearfield has loaded.
 export function createContextLayer(THREE,scene,loader,ground,{onChange=()=>{},invalidate=()=>{},prepareNearfield=async()=>{},fetcher=fetch}={}){
  let mode='exterior',enabled=true,ready=false,loading=false,building=null,near=null,manifest=null,promise=null,warning=null;
@@ -30,7 +30,7 @@ export function createContextLayer(THREE,scene,loader,ground,{onChange=()=>{},in
    const registeredSurroundings=candidate.extentPolicy==='source-registered-site'&&candidate.sourceRegistration?.notSurveyed===true&&candidate.radiusMetres>10&&candidate.radiusMetres<=300;
    if((candidate.radiusMetres!==10&&!registeredSurroundings)||candidate.farData)throw Error('Context extent must match an accepted local or source-registered site');
    if(!Array.isArray(candidate.replacesNodes)||candidate.replacesNodes.some(name=>!allowedReplacementNames.has(name)))throw Error('Context replacement manifest is invalid');
-   const result=await loader.loadAsync(localAsset(candidate.nearfield));
+   const result=await loader.loadAsync(localAsset(candidate.nearfield)+'?v=1301');
    near=result.scene;near.name='Nearfield_context';near.visible=false;near.userData.excludeFromBuildingBounds=true;near.userData.excludeFromFloorClipping=true;
    near.traverse(o=>{if(!o.isMesh)return;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];o.castShadow=mats.every(m=>!(m.transmission>.05||m.opacity<.95));for(const m of mats){
     // Road/paint finishes sit millimetres over the source-graded terrain.

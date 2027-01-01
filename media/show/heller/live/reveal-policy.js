@@ -1,7 +1,7 @@
 // A navigation destination owns its initial reveal mode. Orbiting never resets it.
 const denseRegion = /(?:stair|elevator|lift|pump|plant|reservoir|storage|transformer|electrical|machine)/i;
 export function revealDefault({tab='building',mode='exterior',region=null,view=null}={}) {
-  if(tab==='building'||tab==='tour'&&mode==='exterior') return 'solid';
+  if(tab==='building') return 'solid';
   if(region?.revealDefault) return region.revealDefault;
   if(view?.revealDefault) return view.revealDefault;
   if(region?.id==='overview') return 'solid';

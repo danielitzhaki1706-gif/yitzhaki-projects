@@ -4,6 +4,12 @@ const $=id=>document.getElementById(id);
 const id=location.hash.slice(1);
 if(!Object.hasOwn(window.collection,id)){location.replace('../index.html');return}
 const project=window.collection[id];
+// Only create route navigation for projects with independently selectable routes.
+if(project.routes){
+  const routes=document.createElement('button');
+  routes.dataset.mode='walk';routes.dataset.i='walk';routes.textContent='סיור';
+  $('photos').before(routes);
+}
 const modes=[...document.querySelectorAll('[data-mode]')];
 const icons={
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -36,7 +42,7 @@ $('home').href='../index.html#'+id;
 const gallery=$('gallery'),stage=$('stage');
 // Only the opening wait uses the first frame. A floor or tour change never shows the exterior.
 const opening=$('loading');
-const still=suffix=>'url("'+new URL('../openings/'+id+suffix+'.webp',location.href).href+'")';
+const still=suffix=>'url("'+new URL('../openings/'+id+suffix+'.webp'+(id==='heller'?'?v=1301':''),location.href).href+'")';
 opening.style.setProperty('--wide',still(''));
 opening.style.setProperty('--portrait',still('-portrait'));
 opening.classList.add('opening');
@@ -218,6 +224,7 @@ function select(mode,back=false){
 }
 function escape(){
   if(!$('options').hidden){tools(false,true);return}
+  if(state.mode==='building'&&state.pause){state.pause();refresh();return}
   if(state.mode&&state.mode!=='building'){
     const back=wantReturn&&wantReturn!==state.mode?wantReturn:'building';
     wantReturn=null;select(back,true);
@@ -368,7 +375,7 @@ function launch(){
   frame=document.createElement('iframe');frame.title='מודל '+project.name;
   frame.onload=()=>{if(token===generation)connect()};
   const entry=new URL('../'+project.scene,location.href);
-  if(id==='heller'&&['floors','walk'].includes(firstAction)){
+  if(id==='heller'&&firstAction==='floors'){
     entry.searchParams.delete('scene');
     entry.searchParams.set('tab',firstAction);
   }else if(id==='ness-ziona'&&firstAction==='floors'){
@@ -383,12 +390,12 @@ const building=modes.find(b=>b.dataset.mode==='building');
 const adapter=document.createElement('script');
 window.scenes={};
 // Even immediate visits (before the preview finishes downloading) share the
-// same byte cache across the initial WebGL frame and a later walking session.
-if(id==='heller'||id==='ness-ziona')import('./transport.js?v=1201').then(m=>m.share()).catch(()=>{});
+// same byte cache across the initial preview and the WebGL frame.
+if(id==='heller'||id==='ness-ziona')import('./transport.js?v=1301').then(m=>m.share()).catch(()=>{});
 let adapterReady=false;
 adapter.onload=()=>{adapterReady=true;if(started)launch()};
 adapter.onerror=failure;
-adapter.src='../'+project.adapter+'-controls.js?v=1201';
+adapter.src='../'+project.adapter+'-controls.js?v=1301';
 document.body.append(adapter);
 $('settings').disabled=$('reset').disabled=true;
 $('retry').onclick=()=>location.reload();
@@ -423,7 +430,7 @@ let primed=false;
 function prepare(){
   if(primed||started||gallery.open||document.hidden)return;
   primed=true;
-  import('./prepare.js?v=1201').then(m=>{if(!started)m.prepare(id)}).catch(()=>{primed=false});
+  import('./prepare.js?v=1301').then(m=>{if(!started)m.prepare(id)}).catch(()=>{primed=false});
 }
 gallery.addEventListener('close',prepare);
 document.addEventListener('visibilitychange',prepare);

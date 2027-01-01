@@ -3,7 +3,7 @@ import {edition} from './edition.js';
 import {sourceUpdate} from './studio-source.js';
 import {applyRooms} from './studio-shelters.js';
 import {contact,hideContact} from './studio-contact.js';
-import {applyShell,officeEnvelope} from './studio-shell.js';
+import {applyShell,officeEnvelope} from './studio-shell.js?v=1301';
 const groups=new WeakMap(),counts=new WeakMap();
 const normalize=s=>(s||'').replaceAll('_',' ').trim();
 const f4=/^(?:R3 )?PROPOSED (?:chair|workstation|plant(?:er)?|meeting |luminaire|lounge |collaboration )/i;

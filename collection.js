@@ -3,7 +3,7 @@ window.collection={
     "name": "בית הלר",
     "place": "פארק תמר, רחובות",
     "adapter": "heller",
-    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1201",
+    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1301",
     "media": [
       {
         "title": "בית הלר מהכיכר",
@@ -26,7 +26,7 @@ window.collection={
         "caption": "הצעת עיצוב להמחשה · העמדה מוצעת סביב שולחן הישיבות."
       },
       {
-        "title": "סרט הסיור",
+        "title": "סרט הפרויקט",
         "src": "show/heller/media/Beit-Heller.mp4",
         "type": "video",
         "poster": "show/heller/media/final-street.webp"
@@ -65,7 +65,8 @@ window.collection={
         "type": "video",
         "poster": "show/ness-ziona/media/final-street.webp"
       }
-    ]
+    ],
+    "routes": true
   },
   "mazkeret": {
     "name": "מזכרת בתיה",
@@ -99,7 +100,8 @@ window.collection={
         "type": "video",
         "poster": "show/mazkeret/media/day-corner.webp"
       }
-    ]
+    ],
+    "routes": true
   },
   "rehovot": {
     "name": "רחובות עלית",
@@ -117,7 +119,8 @@ window.collection={
         "src": "show/rehovot/balconies.webp",
         "caption": "הדמיית המודל. תאורה ומבני רקע להמחשה."
       }
-    ]
+    ],
+    "routes": true
   },
   "rail": {
     "name": "מתחם הרכבת רחובות",
@@ -152,7 +155,8 @@ window.collection={
         "poster": "show/rail/film.webp",
         "caption": "טיסה סביב בניין המשרדים בשעת שקיעה."
       }
-    ]
+    ],
+    "routes": true
   },
   "gavim": {
     "name": "מעונות גבים",
@@ -180,6 +184,7 @@ window.collection={
         "src": "show/gavim/media/warm-detail.webp",
         "caption": "פרט 01 · Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
       }
-    ]
+    ],
+    "routes": true
   }
 };

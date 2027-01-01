@@ -1,12 +1,12 @@
-import {prime,fetchModel,hasPack} from '../../../../transport.js?v=1201';
+import {prime,fetchModel,hasPack} from '../../../../transport.js?v=1301';
 const query=new URLSearchParams(location.search);
-if(!location.pathname.includes('/walk/') && (!query.has('tab') || query.get('tab')==='building') && (!query.has('model')||query.get('model')==='exterior')){
+if((!query.has('tab') || query.get('tab')==='building') && (!query.has('model')||query.get('model')==='exterior')){
  prime(['exterior-furnished-r3.glb'],'high');
  prime(['07h-shell.glb','07h-G0.glb','07h-rooms.glb','08-add-G0.glb'],'auto');
 }
 export function warmContext(){prime(['surroundings-r3.mo.glb','07h-courtyard.glb'])}
 
-// Shared GLTFLoader setup for the atlas and the walk. Meshopt-compressed assets
+// Shared GLTFLoader setup for the building and levels. Meshopt-compressed assets
 // decode to the same plain Float32 attributes as the uncompressed models, so
 // batching, cutaways and material detail see identical geometry layouts.
 import {MeshoptDecoder} from './vendor/meshopt/meshopt_decoder.module.js?v=20261022-r7';

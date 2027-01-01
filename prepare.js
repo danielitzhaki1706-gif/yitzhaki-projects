@@ -1,6 +1,6 @@
 // Start the actual compressed geometry over the network once the page is visible.
 // The WebGL context, shaders and decoded meshes are only needed for a 3D action.
-import {share,prime} from './transport.js?v=1201';
+import {share,prime} from './transport.js?v=1301';
 import {entries} from './stage-parts.js?v=1201';
 const main={
   heller:['exterior-furnished-r3.glb','07h-shell.glb','07h-G0.glb','07h-rooms.glb','08-add-G0.glb'],

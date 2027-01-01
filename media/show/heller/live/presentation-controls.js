@@ -9,5 +9,5 @@ export function mountPresentationControls({onLook,onQuality,onResize,onCapture})
  host.querySelector('#visual-quality').onchange=e=>onQuality(e.target.value);
  host.querySelector('#capture-view').onclick=()=>{menu.open=false;onCapture();};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;if(document.body.classList.contains('clean-view')){setClean(false);clean.focus();}}});
- return {setTab(tab){host.hidden=['gallery','walk'].includes(tab);if(host.hidden)setClean(false);},setQuality(value){host.querySelector('#visual-quality').value=value;},setClean};
+ return {setTab(tab){host.hidden=tab==='gallery';if(host.hidden)setClean(false);},setQuality(value){host.querySelector('#visual-quality').value=value;},setClean};
 }

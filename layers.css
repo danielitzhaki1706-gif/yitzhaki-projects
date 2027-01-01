@@ -4,7 +4,7 @@ html[data-surface=near] :is(header,footer){display:none!important}
 html[data-surface=heller]:not(.original) :is(.floor-studio,.fs-floor-rail,.floor-compare,.floor-source,.floor-labels){display:none!important}
 html[data-surface=near] #msg{background:#164042c7;top:auto;bottom:12px;left:12px;right:auto}
 html[data-surface=near] #alternative :is(a,img){display:none}
-html[data-surface]:not(.original) :is(.topbar,.masthead,.sidebar,.view-header,.main-footer,.stage-heading,.atelier-masthead,#floor-quickbar,#tour-quickbar,#stage-footer,#thumbnail-strip,#experience-dock,.scene-controls,.model-view-tools,.viewport-help,.hud-top,.hud-bottom,#floors-bar,#level-tower,#level-places,#walk-bar,#study-home,#study-dock,.mast,#eliteActive,.camera-tools,#phaseSwitch,#compass,#guide,#railSceneTitle,#railLadder,#railDesk,#tools,#source-panel,#scene-caption){display:none!important}
+html[data-surface]:not(.original) :is(.topbar,.masthead,.sidebar,.view-header,.main-footer,.stage-heading,.atelier-masthead,#floor-quickbar,#stage-footer,#thumbnail-strip,#experience-dock,.scene-controls,.model-view-tools,.viewport-help,.hud-top,.hud-bottom,#floors-bar,#level-tower,#level-places,#walk-bar,#study-home,#study-dock,.mast,#eliteActive,.camera-tools,#phaseSwitch,#compass,#guide,#railSceneTitle,#railLadder,#railDesk,#tools,#source-panel,#scene-caption){display:none!important}
 html[data-surface]:not(.original) :is(#viewport,#canvas,.stage,#stage,#model-panel,.app-body,#workspace,.workspace,#viewport-stage,main.main,#app){position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;display:block!important;transform:none!important}
 html[data-surface]:not(.original) :is(#viewport,#canvas){z-index:2}
 html[data-surface]:not(.original) :is(#loading,#stage-message,#stage-message-inner,#viewer-error,#context-credit,#context-attribution){z-index:10!important}
@@ -12,32 +12,7 @@ html[data-surface]:not(.original) :is(#context-attribution,#context-credit){posi
 html[data-surface=rail]:not(.original) body>header,html[data-surface=rehovot]:not(.original) body>header{display:none!important}
 
 html[data-surface=heller]:not(.original) :is(.presentation-tools,.cutaway-control,.site-compass){display:none!important}
-html[data-surface=heller]:not(.original) #walk-frame:not([hidden]){position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;border:0!important;border-radius:0!important}
-html[data-surface=walk]:not(.original) :is(header,.overview-link,.desktop-hint){display:none!important}
-html[data-surface=walk]:not(.original) :is(#scope,#map-card,footer){right:10px}
-html[data-surface=walk]:not(.original) #scope{top:122px}
-html[data-surface=walk]:not(.original) #map-card{top:205px}
-html[data-surface=walk]:not(.original) footer{left:10px;bottom:10px;width:fit-content;max-width:calc(100vw - 20px);overflow:auto}
-html[data-surface=walk]:not(.original) footer button{white-space:nowrap}
-html[data-surface=walk]:not(.original) #viewport{z-index:0!important}
-html[data-surface=walk]:not(.original) footer{left:10px;right:auto;flex-wrap:nowrap;max-width:calc(100vw - 20px);pointer-events:auto;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}
-html[data-surface=walk]:not(.original) footer button{flex:none;border-radius:10px;backdrop-filter:blur(16px);font-weight:600}
-html[data-surface=walk]:not(.original) footer button:not([aria-pressed=true]):not(#guided){background:rgb(249 252 251/.8)}
-html[data-surface=walk]:not(.original) footer button:is([aria-pressed=true],#guided){background:#194849}
-html[data-surface=walk]:not(.original) :is(#scope,#map-card){left:10px;right:auto;background:rgb(249 252 251/.8);border-radius:10px;backdrop-filter:blur(14px)}
-html[data-surface=walk]:not(.original) #scope{top:178px}
-html[data-surface=walk]:not(.original) #map-card{top:254px}
-@media(max-width:900px),(max-height:640px){
-html[data-surface=walk]:not(.original) #map-card{display:block;top:auto;left:auto;right:10px;bottom:70px;max-height:none;width:fit-content;padding:3px 6px}
-html[data-surface=walk]:not(.original) #map-card>*:not(.map-credit){display:none}
-html[data-surface=walk]:not(.original) .map-credit{margin:0}
-html[data-surface=walk]:not(.original) #scope{top:175px;left:8px;max-width:calc(100vw - 16px);padding:7px}
-}
-@media(max-height:530px){html[data-surface=walk]:not(.original) :is(#scope,#touch-caption){display:none}}
 html[data-surface]:not(.original) :is(#viewport,#canvas,.stage,#stage,#model-panel,.app-body,#workspace,.workspace,#viewport-stage,main.main,#app)[hidden]{display:none!important}
-@media(pointer:coarse) and (min-width:901px) and (min-height:641px){
-html[data-surface=walk]:not(.original) #map-card{left:auto;right:10px;top:126px}
-}
 
 @media(max-width:840px) {
  html[data-surface=heller].original body[data-tab=floors] .workspace{min-height:min(540px,100dvh)!important;height:100dvh!important}
