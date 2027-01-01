@@ -42,11 +42,12 @@ svg {
 h1 svg { width: 1.15em; height: 1.15em; color: #126257 }
 nav {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(180px, 1fr));
   gap: var(--gap);
 }
 .project {
+  grid-column: span 3;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -65,6 +66,9 @@ nav {
   gap: .4em;
   padding: .72em .9em;
 }
+.project:nth-child(-n+3) { grid-column: span 4 }
+#pika picture { display: contents }
+#pika img { object-position: center 18% }
 .project img, .project::before {
   position: absolute;
   inset: 0;
@@ -88,7 +92,10 @@ nav {
   .project:hover svg { transform: translateX(-.2em) }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 879px) {
-  nav { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(180px, 1fr)) }
+  nav { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(180px, 1fr)) }
+  .project:nth-child(n) { grid-column: auto }
+  #pika { grid-column: 1 / -1 }
+  #pika img { object-position: center 8% }
 }
 @media (max-width: 599px) {
   nav { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: clamp(12rem, 57vw, 18rem) }
@@ -96,6 +103,8 @@ nav {
 @media (min-width: 720px) and (max-height: 480px) {
   main { --gap: 8px }
   h1 { font-size: 1.2rem }
-  nav { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(130px, 1fr)) }
+  nav { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(130px, 1fr)) }
+  .project:nth-child(-n+3) { grid-column: span 4 }
+  .project:nth-child(n+4), #pika { grid-column: span 3 }
   .project { font-size: 1.05rem; padding: .6em .75em }
 }
