@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {revision09} from './core09.js';
+import {revision09} from './core09.js?v=1201';
 import {terrace09} from './terrace09.js';
 import {REGIONS} from './assets/detail/edit-regions.js';
 import {LAYERS} from './assets/detail/additions.js';

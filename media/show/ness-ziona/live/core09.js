@@ -1,3 +1,4 @@
+import {fetchModel as download} from '../../../../transport.js?v=1201';
 import * as T from 'three';
 import {cut09} from './assets/detail/regions09.js';
 
@@ -5,7 +6,7 @@ import {cut09} from './assets/detail/regions09.js';
 // after a complete local layer has passed validation against its source geometry.
 const cache=new Map();
 function request(url,loader){
- if(!cache.has(url))cache.set(url,loader.loadAsync(url).catch(e=>{cache.delete(url);throw e}));
+ if(!cache.has(url))cache.set(url,download(url).then(bytes=>loader.parseAsync(bytes,new URL('.',url).href)).catch(e=>{cache.delete(url);throw e}));
  return cache.get(url)
 }
 function compact(g,start,size){

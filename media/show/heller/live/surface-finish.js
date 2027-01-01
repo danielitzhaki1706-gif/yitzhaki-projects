@@ -22,9 +22,31 @@ export function createSurfacePixels(role){
  }
  return {width,height,period,color,bump,bumpScale:wood?.0007:paving?.003:.0002,roughness:wood?.64:paving?.78:.58};
 }
+// Prepare the exact colour and bump maps while the facade is downloading.
+let materials,warmed;
+function definitionsForModel(){
+ return materials??=fetch('./assets/material-surfaces.json').then(async r=>{
+  if(!r.ok)throw Error('Surface definitions unavailable');
+  return (await r.json()).materials;
+ });
+}
+export function warmSurfaces(){
+ return warmed??=definitionsForModel().then(entries=>new Promise(resolve=>{
+  let worker,timer;
+  function done(maps){clearTimeout(timer);worker?.terminate();resolve(maps);}
+  try{
+   worker=new Worker(new URL('./paving-worker.js?v=1201',import.meta.url),{type:'module'});
+   worker.onmessage=e=>done(e.data);
+   worker.onerror=()=>done(null);
+   timer=setTimeout(()=>done(null),5000);
+   worker.postMessage([...new Set(entries.map(item=>item.role))]);
+  }catch{done(null);}
+ }));
+}
 export async function applySurfaceFinish(model,THREE,definitions=null){
  let entries=definitions;
- if(entries===null){const response=await fetch('./assets/material-surfaces.json');if(!response.ok)throw Error('Surface definitions unavailable');entries=(await response.json()).materials;}
+ const prepared=entries===null&&warmed?await warmed:null;
+ if(entries===null)entries=await definitionsForModel();
  const byName=new Map(entries.map(e=>[e.name,e.role])),cache=new Map();
  let changed=0;model.updateMatrixWorld(true);
  model.traverse(mesh=>{if(!mesh.isMesh)return;const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
@@ -32,7 +54,7 @@ export async function applySurfaceFinish(model,THREE,definitions=null){
   // Target finishes are individually exported primitives. Leave mixed-role geometry unchanged.
   if(mats.length!==1){console.warn('Mixed finish primitive retained without procedural detail',mesh.name);return;}
   const role=roles[0];if(!role)return;let material=cache.get(mesh.material);
-  if(!material){material=mesh.material.clone();const pixels=createSurfacePixels(role);
+  if(!material){material=mesh.material.clone();const pixels=prepared?.get(role)??createSurfacePixels(role);
    for(const [key,buffer]of [['map',pixels.color],['bumpMap',pixels.bump]]){const texture=new THREE.DataTexture(buffer,pixels.width,pixels.height,THREE.RGBAFormat);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=4;if(key==='map')texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;material[key]=texture;}
    material.color.setRGB(1,1,1);material.bumpScale=pixels.bumpScale;material.roughness=pixels.roughness;material.userData.surfacePeriod=pixels.period;material.needsUpdate=true;cache.set(mesh.material,material);
   }

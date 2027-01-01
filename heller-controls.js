@@ -83,6 +83,7 @@ window.scenes.heller = function(api) {
     });
     listen(d.defaultView, 'pagehide', () => { delete walkFrame.dataset.integrated; });
   }
+  listen(win, 'heller:painted', api.refresh);
   listen(walkFrame, 'load', skinWalk);
   skinWalk();
   win.dispatchEvent(new win.Event('resize'));

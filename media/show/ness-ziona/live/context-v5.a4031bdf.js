@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three/build/three.module.b20d35a0.js';
-import {site09} from './site09.js';
+import {site09} from './site09.js?v=1201';
 import {roadside09} from './landscape09.js';
 import {relief09} from './relief09.js';
 import {createRoundabout} from './island.js';

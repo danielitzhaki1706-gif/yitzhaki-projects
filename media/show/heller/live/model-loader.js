@@ -1,3 +1,10 @@
+import {prime,fetchModel,hasPack} from '../../../../transport.js?v=1201';
+const query=new URLSearchParams(location.search);
+if(!location.pathname.includes('/walk/') && (!query.has('tab') || query.get('tab')==='building') && (!query.has('model')||query.get('model')==='exterior')){
+ prime(['exterior-furnished-r3.glb'],'high');
+ prime(['07h-shell.glb','07h-G0.glb','07h-rooms.glb','08-add-G0.glb'],'auto');
+}
+export function warmContext(){prime(['surroundings-r3.mo.glb','07h-courtyard.glb'])}
 
 // Shared GLTFLoader setup for the atlas and the walk. Meshopt-compressed assets
 // decode to the same plain Float32 attributes as the uncompressed models, so
@@ -20,7 +27,9 @@ export function configureModelLoader(THREE,loader){
  loader.setMeshoptDecoder(MeshoptDecoder);
  const loadAsync=loader.loadAsync.bind(loader);
  loader.loadAsync=async(url,onProgress)=>{
-  const gltf=await loadAsync(url,onProgress);
+  const gltf=hasPack(url)
+   ? await loader.parseAsync(await fetchModel(url),new URL('.',new URL(url,document.baseURI)).href)
+   : await loadAsync(url,onProgress);
   floatAttributes(THREE,gltf.scene);return gltf;
  };
  return loader;

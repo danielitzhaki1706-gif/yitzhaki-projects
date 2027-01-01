@@ -127,3 +127,12 @@ select{min-width:0;max-width:185px;height:44px;border-radius:9px;border:1px soli
 #film svg{width:17px}
 #media img{touch-action:pan-y pinch-zoom}
 #tools :focus-visible,nav :focus-visible,#actions :focus-visible,#strip :focus-visible{outline:3px solid #05292d;outline-offset:1px;box-shadow:0 0 0 2px white}
+
+body[data-ready=preview] #loading{cursor:grab;touch-action:pinch-zoom}
+body[data-ready=preview] #settings,body[data-ready=preview] #reset{display:none}
+body[data-ready=preview] [data-mode=building]{background:var(--teal);color:white}
+body[data-ready=preview] [data-mode=building]:hover{background:#0a483f}
+body[data-ready=preview] [data-mode=building] svg{fill:currentColor;width:16px}
+body[data-ready=loading][data-entry] #loading.opening + header :is(#settings,#reset){display:none}
+
+#stage .landscape{position:absolute;inset:0;background:center/cover no-repeat;pointer-events:none}

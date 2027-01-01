@@ -33,3 +33,18 @@
   #home #place { font-size: 11px }
   #actions select { width: 100% }
 }
+
+#preview, #preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+#preview { touch-action:pinch-zoom; cursor:grab; background:#e1eaee }
+#loading { background:transparent; align-items:end; padding-bottom:calc(var(--foot) + 76px) }
+#loading .message { background:var(--ink); color:white; flex-direction:row; padding:10px 14px }
+#loading .message strong { font-size:15px }
+#loading .progress { width:20px; height:20px; border-width:2px; border-top-color:transparent }
+#actions #start { color:white; background:var(--teal); padding-inline:14px; white-space:nowrap }
+#actions #start:hover { background:#0a483f }
+#start svg { fill:currentColor; width:14px }
+#actions:has(#start:not([hidden])) label { min-width:0 }
+@media(max-width:530px) {
+  #actions:has(#start:not([hidden])) label span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  #actions:has(#start:not([hidden])) select { width:100% }
+}

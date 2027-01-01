@@ -83,7 +83,9 @@ window.scenes.ness = function(api) {
     const view=chosen(), phase=$('app').dataset.state;
     const walk=!$('walkbar').hidden;
     const mode=walk?'walk':view&&view!=='full-building'?'floors':'building';
-    const status={mode,select,ready:phase==='ready'&&!!view&&$('app').dataset.siteReady==='ready',
+    // An initial floor overview uses its own cut geometry and requests no street context.
+    const floorOnly=mode==='floors'&&view===level(view);
+    const status={mode,select,ready:phase==='ready'&&!!view&&(floorOnly||$('app').dataset.siteReady==='ready'),
       error:phase==='error'||$('app').dataset.siteReady==='error',credit:!$('context-credit').hidden};
     if(!status.ready)return status;
     const base={...status,canvas:doc.querySelector('#viewport canvas'),tools:[light()],

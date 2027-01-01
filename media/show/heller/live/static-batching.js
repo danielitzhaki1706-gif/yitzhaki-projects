@@ -9,7 +9,11 @@ export const EXTERIOR_SEPARATE_NODES=Object.freeze([
  'Building_part_0735', // P01 neutral display base
  'Building_part_0101','Building_part_0102','Building_part_0105','Building_part_0107' // door leaves and sliding meeting piece
 ]);
-export function batchExterior(root,separateNames=EXTERIOR_SEPARATE_NODES){
+// The root stays off-scene until all groups pass validation. Yield between
+// batches so queued navigation, touch and gallery events can run meanwhile.
+const nextTask=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+export async function batchExterior(root,separateNames=EXTERIOR_SEPARATE_NODES){
+ let start=performance.now();
  root.updateMatrixWorld(true);
  const inverse=root.matrixWorld.clone().invert(),separate=new Set(separateNames),groups=new Map(),candidates=[];
  const stats={sourceMeshes:0,separateMeshes:0,alphaSortedMeshes:0,unsupportedMeshes:0,batchedSourceMeshes:0,batches:0,instancedSourceMeshes:0,instanceBatches:0,drawSubmissionsBefore:0,drawSubmissionsAfter:0};
@@ -62,6 +66,7 @@ export function batchExterior(root,separateNames=EXTERIOR_SEPARATE_NODES){
  }
  for(const {object,matrix,instanced:isInstanced}of candidates){
   if(isInstanced)continue;
+  if(performance.now()-start>24){await nextTask();start=performance.now();}
   const material=object.material,geometry=object.geometry;
   const attributes=Object.entries(geometry.attributes).sort(([a],[b])=>a.localeCompare(b)).map(([name,a])=>`${name}:${a.itemSize}:${a.normalized}:${a.array.constructor.name}`).join('|');
   const key=[!!object.userData.s7Loose,id(material),attributes,!!geometry.index,object.castShadow,object.receiveShadow,object.renderOrder].join('|');
@@ -72,6 +77,7 @@ export function batchExterior(root,separateNames=EXTERIOR_SEPARATE_NODES){
  // leaves the source model renderable.
  const completed=[];
  try{for(const group of groups.values()){
+  if(performance.now()-start>24){await nextTask();start=performance.now();}
   const geometry=mergeGeometries(group.geometries,false);if(!geometry)throw Error('Exterior batch geometry could not merge');
   const mesh=new THREE.Mesh(geometry,group.material);mesh.name='Exterior_batch_'+completed.length;
   mesh.castShadow=group.castShadow;mesh.receiveShadow=group.receiveShadow;mesh.renderOrder=group.renderOrder;

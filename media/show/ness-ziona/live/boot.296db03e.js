@@ -1,4 +1,5 @@
-import {SHOTS, LITE} from './views09.js';
+import {fetchModel as download, prime} from '../../../../transport.js?v=1201';
+import {SHOTS} from './views09.js';
 
 const handoff=new Map();
 let readyCanvas;
@@ -14,47 +15,22 @@ export function takeCanvas(){
  readyCanvas=undefined;return value
 }
 
-const relative=path=>new URL(path,document.baseURI).href;
 const local=url=>url.origin===location.origin&&['http:','https:'].includes(url.protocol);
-const findLite=()=>null;
-
-async function get(url,signal){
- const response=await fetch(url,{signal});
- if(!response.ok)throw Error('Model HTTP '+response.status);
- return response.arrayBuffer()
-}
-function begin(url,signal){
- const info=findLite(url);
- if(!info)return null;
- const file=relative(info.path);
- const job=get(file,signal).then(buffer=>{
-  if(buffer.byteLength!==info.bytes||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw Error('Incomplete transfer');
-  return {buffer,file};
- }).catch(error=>({error}));
- return job
-}
 export async function fetchModel(url,signal,parse){
  if(!local(new URL(url)))throw Error('Local model required');
  window.__nz09Requested=url;
- const job=handoff.get(url)||begin(url,signal);
+ const warm=handoff.get(url);
  handoff.delete(url);
- const status={requested:url,source:url,totalBytes:null,fallback:null};
- if(job){
-  const stage=await job;
-  signal.throwIfAborted();
-  if(!stage.error){
-   try{
-    const parsed=await parse(stage.buffer);
-    status.totalBytes=stage.buffer.byteLength;status.source=stage.file;
-    parsed.transfer09=status;return parsed
-   }catch(error){status.fallback=error.message}
-  }else status.fallback=stage.error.message;
-  console.warn('09 | Alternate mesh packet unavailable, using full local source.');
- }
+ const abort=()=>warm?.controller.abort();
  signal.throwIfAborted();
- const buffer=await get(url,signal);
- const parsed=await parse(buffer);
- status.totalBytes=buffer.byteLength;parsed.transfer09=status;return parsed
+ signal.addEventListener('abort',abort,{once:true});
+ try{
+  const data=warm?await warm.promise:await download(url,signal);
+  signal.throwIfAborted();
+  const parsed=await parse(data);
+  parsed.transfer09={requested:url,source:url,totalBytes:data.byteLength,fallback:null};
+  return parsed
+ }finally{signal.removeEventListener('abort',abort)}
 }
 export async function preloadDefaultModel() {
  const params=new URL(location.href).searchParams,shot=Object.hasOwn(SHOTS,params.get('shot'))?SHOTS[params.get('shot')]:null;
@@ -64,8 +40,8 @@ export async function preloadDefaultModel() {
  if(location.protocol==='file:'||params.get('tab')==='gallery')return report;
  report.phase='manifest';
  try{
-  const manifestUrl=new URL('./project.json',document.baseURI);
-  const pending=window.__nz08Manifest=fetch(manifestUrl,{cache:'no-cache'});
+  const manifestUrl=new URL('./project.json?v=1201',document.baseURI);
+  const pending=window.__nz08Manifest=fetch(manifestUrl);
   readyCanvas=prepareCanvas();
   if(!readyCanvas){report.phase='no-webgl';return report}
   const response=(await pending).clone();
@@ -76,10 +52,15 @@ export async function preloadDefaultModel() {
   if(!model?.url){report.phase='unavailable';return report}
   const url=new URL(model.url,document.baseURI);
   if(!local(url))throw Error('Preload must stay on the same origin.');
-  const info=findLite(url.href);
-  if(info && window.__nz09Requested!==url.href){
-   handoff.set(url.href,begin(url.href));
-   report.phase='preloading';report.href=relative(info.path)
+  if(window.__nz09Requested!==url.href){
+   const controller=new AbortController();
+   const promise=download(url.href,controller.signal);
+   if(model.id==='full-building')prime(['core9.glb','site9.bin'],'auto');
+   // Leave errors to the actual consumer. Don't keep a rejected prefetch
+   // around when the app requests a retry.
+   promise.catch(()=>handoff.delete(url.href));
+   handoff.set(url.href,{controller,promise});
+   report.phase='preloading';report.href=url.href
   }
  }catch(error){ report.phase='unavailable';report.reason=error.message;}
  return report;

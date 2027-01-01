@@ -1,6 +1,6 @@
 document.getElementById('reload').onclick=()=>location.reload();
 import('../finish-pool.js').then(m=>m.bake()).catch(()=>{});
-import('./app.js?v=1101').catch(error=>{
+import('./app.js?v=1201').catch(error=>{
  document.getElementById('loading').hidden=true;
  document.getElementById('error').hidden=false;
  const msg=location.protocol==='file:'?

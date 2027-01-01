@@ -1,9 +1,9 @@
+import {fetchModel as download} from '../../../../transport.js?v=1201';
 import * as T from 'three';
 import {land09} from './assets/detail/land09.js';
 export async function site09(signal){
- const bytes=await fetch(new URL('./assets/context/site9.bin',import.meta.url),{signal});
- if(!bytes.ok)throw Error('Missing road packet');
- const ab=await bytes.arrayBuffer(),base=4+new DataView(ab).getUint32(0,true);
+ const ab=await download(new URL('./assets/context/site9.bin',import.meta.url).href,signal);
+ const base=4+new DataView(ab).getUint32(0,true);
  const file=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,base-4)));
  if(file.version!==9||new Set(file.cars.map(row=>row[1])).size!==44||file.palms.length!==3||file.herbs.length!==568)throw Error('Inconsistent landscape');
  const root=new T.Group(),created=new Set(),textures=[],mats=new Set();

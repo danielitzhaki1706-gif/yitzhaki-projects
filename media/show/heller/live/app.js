@@ -8,7 +8,7 @@ import {foliageDetail} from './foliage-lod.js';
 import {furnish,renderWithoutProps,propCount} from './studio-furniture.js';
 import {sectionStudy} from './studio-section.js';
 import {cleanQuery,studioGallery,studioTools} from './studio-state.js';
-import {applyNearfieldRefinement,clipLegacyRampPavers} from './nearfield-refinement.js?v=20261104-nf9';
+import {applyNearfieldRefinement,clipLegacyRampPavers,warmPaving} from './nearfield-refinement.js?v=1201';
 import {SCENES,composeArchitecture,orbitPose,createCameraMotion,mountExperience} from './experience.js?v=20261022-r7';
 import {createSiteCompass} from './site-compass.js';
 
@@ -16,16 +16,16 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {configureModelLoader} from './model-loader.js?v=20261022-r7';
+import {configureModelLoader,warmContext} from './model-loader.js?v=1201';
 import {skipTransmissionPass,isFoliageMaterial,orientOpenSurfacesUp} from './render-passes.js?v=20261022-r7';
 import {responsiveFov} from './camera-fit.js';
 import {galleryShot,fitShot} from './shot-fit.js';
 import {createLighting} from './lighting.js?v=20261024-r8';
-import {createVisualPipeline} from './visual-pipeline.js?v=20261022-r7';
+import {createVisualPipeline} from './visual-pipeline.js?v=1201';
 import {applyMaterialDetail} from './material-detail.js?v=20261024-r8';
 import {applyFurnitureRefinement} from './furniture-refinement.js?v=20261018-r5';
 import {mountPresentationControls} from './presentation-controls.js?v=20261018-r5';
-import {batchExterior} from './static-batching.js?v=20261022-r7';
+import {batchExterior} from './static-batching.js?v=1201';
 import {createContextLayer} from './context-layer.js';
 import {mountRegionNav} from './region-nav.js';
 
@@ -41,7 +41,7 @@ import {createFloorLabels} from './floor-labels.js?v=20261021-r6';
 
 const $=id=>document.getElementById(id);
 
-// Independent startup data is fetched in parallel; the building model is already preloading (index.html).
+// Start floor metadata in parallel with the exterior.
 const json=(url,fallback)=>fetch(url).then(r=>{if(r.ok)return r.json();if(fallback!==undefined)return fallback;throw Error('Unavailable: '+url);},error=>{if(fallback!==undefined)return fallback;throw error;});
 const [config,regionCatalogData,floorLabelData,modelIndex,sourceIndex,completionManifests]=await Promise.all([
  json('./assets/viewer.json'),json('./assets/regions.json?v=20261021-r6'),json('./assets/floor-labels.json'),json('./assets/floor-model-index.json'),
@@ -179,18 +179,28 @@ function initialize(){
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{endFlight();experience.setPlaying(false);});
  experience?.setLook(currentLook);experience?.setTab(state.tab);experience?.setPanel(false);
  ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:0xb8bea7,roughness:.93}));ground.rotation.x=-Math.PI/2;ground.position.set(20,-.365,8);ground.receiveShadow=true;scene.add(ground);
- contextLayer=createContextLayer(THREE,scene,loader,ground,{invalidate,prepareNearfield:async (object,manifest)=>{await applyShell(THREE,loader,object,'context');await applyNearfieldRefinement(object,THREE);if(manifest.surfaceMaterials?.length){const surface=await import('./surface-finish.js');await surface.applySurfaceFinish(object,THREE,manifest.surfaceMaterials);}await applyMaterialDetail(object,THREE,{kind:'context'});await Promise.all([planting(THREE,object),siteLight(THREE,object,selectedQuality,invalidate)]);sharpenTextures(object);varyNeighbourFacades(object);object.updateMatrixWorld(true);orientOpenSurfacesUp(object);batchExterior(object,[]);updateFoliage=foliageDetail(object);object.traverse(o=>{if(o.isMesh&&o.userData.presentationBatch&&isFoliageMaterial(o.material))skipTransmissionPass(o,()=>renderer.getRenderTarget()===visual.target);});await visual.compile(4000,object).catch(()=>{});},onChange:status=>{renderer.shadowMap.needsUpdate=true;$('context-toggle').disabled=status.loading||(!status.ready&&status.enabled);$('context-toggle').checked=status.enabled;$('context-status').textContent=!status.enabled?'הסביבה מוסתרת':status.loading?'טוענים את הסביבה':status.ready?'סביבה ממופה · כבישים, כיכר ורכבת':'הסביבה עדיין בהכנה';$('context-attribution').hidden=!status.active;}});
+ contextLayer=createContextLayer(THREE,scene,loader,ground,{invalidate,prepareNearfield:async (object,manifest)=>{
+  // Overlap this finish patch with the validated site's courtyard layer.
+  const finish=document.createElement('link');
+  finish.rel='preload';finish.as='fetch';finish.crossOrigin='anonymous';finish.fetchPriority='low';
+  finish.href='./assets/studio/08-add-context.glb';document.head.append(finish);
+  await applyShell(THREE,loader,object,'context');
+  await applyNearfieldRefinement(object,THREE);if(manifest.surfaceMaterials?.length){const surface=await import('./surface-finish.js?v=1201');await surface.applySurfaceFinish(object,THREE,manifest.surfaceMaterials);}await applyMaterialDetail(object,THREE,{kind:'context'});await Promise.all([planting(THREE,object),siteLight(THREE,object,selectedQuality,invalidate)]);sharpenTextures(object);varyNeighbourFacades(object);object.updateMatrixWorld(true);orientOpenSurfacesUp(object);await batchExterior(object,[]);updateFoliage=foliageDetail(object);object.traverse(o=>{if(o.isMesh&&o.userData.presentationBatch&&isFoliageMaterial(o.material))skipTransmissionPass(o,()=>renderer.getRenderTarget()===visual.target);});await visual.compile(4000,object).catch(()=>{});},onChange:status=>{renderer.shadowMap.needsUpdate=true;$('context-toggle').disabled=status.loading||(!status.ready&&status.enabled);$('context-toggle').checked=status.enabled;$('context-status').textContent=!status.enabled?'הסביבה מוסתרת':status.loading?'טוענים את הסביבה':status.ready?'סביבה ממופה · כבישים, כיכר ורכבת':'הסביבה עדיין בהכנה';$('context-attribution').hidden=!status.active;}});
  if(new URLSearchParams(location.search).get('site')==='0')contextLayer.setEnabled(false);
  new ResizeObserver(resize).observe($('viewport'));
  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();failed=true;stopTour();fail(Object.assign(Error('WebGL context lost'),{userMessage:'הדפדפן עצר את התצוגה התלת־ממדית כדי לפנות זיכרון גרפי. לחצו ״ניסיון נוסף״ לטעינה מחדש.'}));});
  renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload());
- renderer.setAnimationLoop(time=>{if(document.hidden||failed||(!active&&state.tab!=='sections')||['gallery','walk'].includes(state.tab)||!$('plan-view').hidden)return;motion?.tick(time);const moving=String(!!motion?.active);if(document.body.dataset.cameraMoving!==moving)document.body.dataset.cameraMoving=moving;controls.update();
+ renderer.setAnimationLoop(time=>{if(document.hidden||failed||!$('loading').hidden||(!active&&state.tab!=='sections')||['gallery','walk'].includes(state.tab)||!$('plan-view').hidden)return;motion?.tick(time);const moving=String(!!motion?.active);if(document.body.dataset.cameraMoving!==moving)document.body.dataset.cameraMoving=moving;controls.update();
   if(state.tab==='building'){
    const moving=!!(motion?.active||performance.now()-lastCameraChange<135)&&state.mode==='exterior';
    if(updateFoliage?.(camera,moving,selectedQuality))invalidate();
    if(updateOrbit?.(camera,moving,selectedQuality))invalidate();
   }
   if(dirtyFrames>0){compass.update(camera,controls.target,true);floorLabels.update(camera,active);updateFloorHotspots();if(cutaway.update())renderer.shadowMap.needsUpdate=true;floorRendering.setCutawayMode?.(cutaway.snapshot().mode);lighting.update(camera,controls.target);paint();dirtyFrames--;
+  if(document.body.dataset.viewerReady==='painting'){
+   document.body.dataset.viewerReady='true';
+   window.dispatchEvent(new Event('heller:painted'));
+  }
   // Frame pacing feeds the adaptive resolution only while the view is in motion.
   if((motion?.active||time-lastCameraChange<120)&&lastRenderTime)visual.reportFrame(time-lastRenderTime);lastRenderTime=time;}else{if(lastLoopTime)visual.reportIdle(time-lastLoopTime);lastRenderTime=0;}lastLoopTime=time;});resize();
 }
@@ -214,21 +224,43 @@ function applyClip(){if(!active)return;cutaway?.restore();if(state.mode==='basem
 async function load(mode){cacheTouched.set(mode,performance.now());if(cache.has(mode))return cache.get(mode);if(!pending.has(mode))pending.set(mode,(mode==='basement-stack'?loadBasementStack():loader.loadAsync(config[mode].model,p=>{if(p.total>0)$('load-message').textContent=p.loaded>p.total?'טוענים את המבנה ומכינים לתצוגה…':`טוענים את המבנה · ${Math.round(100*p.loaded/p.total)}%`;})).then(async gltf=>{const object=gltf.scene;
  for(const completion of completionManifests.filter(c=>c.recommendedModes.includes(mode))){const addition=await loader.loadAsync(completion.asset);addition.scene.name='R6 source-based '+completion.id;addition.scene.userData.completionId=completion.id;object.add(addition.scene);}
  if(mode!=='exterior')object.traverse(mesh=>{if(/source.plan.*underlay/i.test(mesh.name.replace(/_/g,' '))){mesh.visible=false;mesh.userData.floorSourceUnderlay=true;}});
- if(mode==='exterior'){await clipLegacyRampPavers(object,THREE);const surface=await import('./surface-finish.js').catch(()=>null);if(surface?.applySurfaceFinish)await surface.applySurfaceFinish(object,THREE);}
+ if(mode==='exterior'){await clipLegacyRampPavers(object,THREE);const surface=await import('./surface-finish.js?v=1201').catch(()=>null);if(surface?.applySurfaceFinish)await surface.applySurfaceFinish(object,THREE);}
  await furnish(THREE,loader,object,mode);
  applyFurnitureRefinement(object,THREE);
  await applyMaterialDetail(object,THREE,{kind:mode==='exterior'?'building':'interior'});sharpenTextures(object);
- materials(object,(m,o)=>{o.castShadow=!(m.transmission>.05||m.opacity<.95);o.receiveShadow=true;});if(mode==='exterior'){batchExterior(object);updateOrbit=orbitDetail(object);contextLayer.setBuilding(object);lighting.setModel?.(object);}for(const light of config[mode].lights||[]){const p=new THREE.PointLight(0xfff1db,light.intensity*(config[mode].lightScale??1),18,2);p.position.set(...light.position);object.add(p);}
+ materials(object,(m,o)=>{o.castShadow=!(m.transmission>.05||m.opacity<.95);o.receiveShadow=true;});if(mode==='exterior'){await batchExterior(object);updateOrbit=orbitDetail(object);contextLayer.setBuilding(object);lighting.setModel?.(object);}for(const light of config[mode].lights||[]){const p=new THREE.PointLight(0xfff1db,light.intensity*(config[mode].lightScale??1),18,2);p.position.set(...light.position);object.add(p);}
  floorLabels.attach(mode,object);object.visible=false;scene.add(object);cache.set(mode,object);return object;
  }).finally(()=>pending.delete(mode)));return pending.get(mode);}
+// Keep camera, selection and the renderer alive if the optional site is slow
+// or unavailable. The context layer checks its current mode again when it adds
+// the scene, so a finished request cannot displace a floor selected meanwhile.
+let siteScheduled=false;
+function scheduleSite(){
+ const status=contextLayer.getState();
+ if(!status.enabled||status.loading||status.ready||siteScheduled||status.warning)return;
+ siteScheduled=true;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  siteScheduled=false;
+  if(failed||!['building','tour'].includes(state.tab)||state.mode!=='exterior'||!contextLayer.getState().enabled)return;
+  warmPaving(false);
+  warmContext();
+  contextLayer.load().then(ok=>{
+   document.body.dataset.siteReady=ok?'yes':'unavailable';
+  });
+ }));
+}
 async function showModel(mode,view='fit'){const token=++sequence;$('viewer-error').hidden=true;$('loading').hidden=cache.has(mode);
  try{if(failed)throw Error('יש לטעון מחדש את התצוגה.');initialize();const object=await load(mode);if(token!==sequence){evictFloorModels();return false;}cutaway?.restore();if(active)active.visible=false;active=object;active.visible=true;state.mode=mode;if(state.tab!=='floors')roomRig.set(mode==='office-floor-04'?'office':null);if(state.tab==='floors')floorRendering.prepare(object,{floor:floors[state.floor],mode,region:selectedRegion().region});const lightMode=mode==='exterior'?'exterior':config[mode].lightingPreset||'interior';lighting.setMode(lightMode);visual.setMode(lightMode);contextLayer.setMode(mode);if(mode==='exterior'&&state.tab!=='floors'&&contextLayer.getState().enabled){
-  // Reveal the facade and registered site together. Never substitute the old site.
-  const ready=await contextLayer.load();
-  if(token!==sequence)return false;
-  if(!ready)throw Error('טעינת סביבת הבניין נכשלה');
+  // Rendering and orbit depend only on the corrected exterior. The optional
+  // surroundings are a sibling of that same object, never a separate building.
+  if(!contextLayer.getState().ready&&!contextLayer.getState().warning)document.body.dataset.siteReady='pending';
  }controls.minDistance=mode!=='exterior'?.15:3;controls.maxDistance=mode!=='exterior'?90:300;controls.maxPolarAngle=mode!=='exterior'?Math.PI*.95:Math.PI*.5;
- $('view-kind').textContent=mode==='exterior'?'בית הלר · רחובות':config[mode].title;$('evidence-text').textContent=config[mode].evidence+(mode==='exterior'?' הולכי הרגל, הצמחייה באופק וגמרי החוץ להמחשה.':'');buildViews();if(state.tab!=='floors'){applyClip();resize();if(view==='fit')fitModel(true,[1,.58,-1.13]);else setView(view);if(!$('loading').hidden){await visual.compile().catch(()=>{});if(token!==sequence)return false;}}$('loading').hidden=true;document.body.dataset.viewerReady='true';return true;
+ $('view-kind').textContent=mode==='exterior'?'בית הלר · רחובות':config[mode].title;$('evidence-text').textContent=config[mode].evidence+(mode==='exterior'?' הולכי הרגל, הצמחייה באופק וגמרי החוץ להמחשה.':'');buildViews();if(state.tab!=='floors'){applyClip();resize();if(view==='fit')fitModel(true,[1,.58,-1.13]);else setView(view);if(!$('loading').hidden){await visual.compile().catch(()=>{});if(token!==sequence)return false;}}
+ $('loading').hidden=true;
+ // Do not dismiss the opening image before the first interactive frame.
+ document.body.dataset.viewerReady=mode==='exterior'&&state.tab==='building'&&firstComposition?'painting':'true';
+ if(mode==='exterior'&&state.tab!=='floors')scheduleSite();
+ return true;
  }catch(error){if(token===sequence)fail(error);return false;}}
 function buildViews(){const options=[['fit',state.mode==='exterior'?'הבניין השלם':'מבט מרחבי'],...config[state.mode].views.map((v,i)=>[i,v.label])];$('destinations').replaceChildren();$('thumbnail-strip').replaceChildren();
  for(const [i,[id,label]] of options.entries()){const b=document.createElement('button');b.dataset.view=id;const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');b.append(number,document.createTextNode(label));b.onclick=()=>{stopTour();id==='fit'?fitModel(true,[1,.58,-1.13]):setView(id);};$('destinations').append(b);}

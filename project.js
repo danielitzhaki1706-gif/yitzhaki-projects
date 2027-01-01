@@ -74,6 +74,7 @@ function loading(busy){
   if(!busy){opening.classList.remove('opening');clearTimeout(alarm);$('retry').hidden=true}
 }
 function busy(){
+  document.querySelector('.message').hidden=false;
   rememberFocus();
   loading(true);
   $('actions').hidden=true;
@@ -90,6 +91,7 @@ function busy(){
   },25000);
 }
 function failure(){
+  document.querySelector('.message').hidden=false;
   if(failed)return;
   failed=true;loading(true);clearTimeout(alarm);tools(false);
   $('actions').hidden=true;$('settings').disabled=$('reset').disabled=true;
@@ -135,6 +137,28 @@ function fill(root,items=[]){
 function refresh(){
   if(!queued)queued=requestAnimationFrame(render);
 }
+// Keep the original landscape behind the controls while the site layers fill in.
+// The canvas is already live. A drag, wheel, key, resize, or mode change always
+// reveals it immediately, even if the surrounding streets have yet to arrive.
+function keepSurroundings(){
+  const doc=frame.contentDocument;
+  if(doc.body.dataset.siteReady!=='pending')return;
+  const still=document.createElement('div');
+  still.setAttribute('aria-hidden','true');
+  still.className='landscape';
+  still.style.backgroundImage=getComputedStyle(opening).backgroundImage;
+  stage.append(still);
+  const events=new AbortController();
+  function reveal(){still.remove();events.abort();observer.disconnect()}
+  const observer=new MutationObserver(()=>{
+    if(doc.body.dataset.siteReady!=='pending')reveal();
+  });
+  observer.observe(doc.body,{attributes:true,attributeFilter:['data-site-ready']});
+  for(const target of [window,doc.defaultView])for(const name of ['pointerdown','wheel','keydown','resize','pagehide']){
+    target.addEventListener(name,reveal,{capture:true,passive:true,signal:events.signal});
+  }
+  cleanup.push(reveal);
+}
 function render(){
   queued=0;
   if(!reader||failed)return;
@@ -142,6 +166,14 @@ function render(){
   try{next=reader()}catch(err){console.error(err);failure();return}
   if(next.error){failure();return}
   state=next;
+  if(next.ready && firstAction){
+    const target=firstAction;
+    firstAction=null;
+    if(next.mode!==target){
+      select(target);
+      return;
+    }
+  }
   const ready=!!next.ready;
   if(!ready && $('loading').hidden)busy();
   document.body.dataset.mode=next.mode||'building';
@@ -156,7 +188,14 @@ function render(){
     ...(next.controls||[]).map(x=>x.options?.find(o=>String(o.value)===String(x.value))?.label)].filter(Boolean).join(', ');
   if($('selection').textContent!==announcement)$('selection').textContent=announcement;
   if(!$('loading').hidden){
+    if(!document.body.dataset.loadMs && id==='heller' && next.mode==='building' && !gesture){
+      keepSurroundings();
+    }
     loading(false);
+    if(gesture && next.mode==='building'){
+      const direction=gesture;gesture=null;
+      requestAnimationFrame(()=>{if(state.mode==='building')move(direction)});
+    }
     if(!document.body.dataset.loadMs)document.body.dataset.loadMs=Math.round(performance.now()-start);
   }
   $('credit').hidden=!next.credit;
@@ -169,6 +208,7 @@ function render(){
 }
 let wantReturn=null;
 function select(mode,back=false){
+  if(!started){activate(mode);return}
   tools(false);
   if(failed||!state.select)return;
   if(mode===state.mode){state.reset?.();refresh();return}
@@ -219,6 +259,10 @@ function key(e){
       e.preventDefault();show(index+(e.key==='ArrowLeft'?1:-1));
     }
     return;
+  }
+  if(!started && ['ArrowLeft','ArrowRight','+','-'].includes(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+    gesture=({'ArrowLeft':'left','ArrowRight':'right','+':'plus','-':'minus'})[e.key];
+    e.preventDefault();activate('building');return;
   }
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();escape();return}
   if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
@@ -319,20 +363,70 @@ function connect(){
 }
 function launch(){
   disconnect();const token=++generation;
-  failed=false;start=performance.now();busy();
+  failed=false;busy();
   stage.replaceChildren();stage.inert=true;stage.setAttribute('aria-busy','true');
   frame=document.createElement('iframe');frame.title='מודל '+project.name;
   frame.onload=()=>{if(token===generation)connect()};
-  frame.src='../'+project.scene;
+  const entry=new URL('../'+project.scene,location.href);
+  if(id==='heller'&&['floors','walk'].includes(firstAction)){
+    entry.searchParams.delete('scene');
+    entry.searchParams.set('tab',firstAction);
+  }else if(id==='ness-ziona'&&firstAction==='floors'){
+    entry.searchParams.delete('shot');
+    entry.searchParams.set('view','ground');
+  }
+  frame.src=entry.href;
   stage.append(frame);
 }
-modes.forEach(b=>b.disabled=true);
+let started=false,firstAction=null,gesture=null,origin=null;
+const building=modes.find(b=>b.dataset.mode==='building');
+const adapter=document.createElement('script');
+window.scenes={};
+// Even immediate visits (before the preview finishes downloading) share the
+// same byte cache across the initial WebGL frame and a later walking session.
+if(id==='heller'||id==='ness-ziona')import('../transport.js?v=1201').then(m=>m.share()).catch(()=>{});
+let adapterReady=false;
+adapter.onload=()=>{adapterReady=true;if(started)launch()};
+adapter.onerror=failure;
+adapter.src='../'+project.adapter+'-controls.js?v=1201';
+document.body.append(adapter);
 $('settings').disabled=$('reset').disabled=true;
 $('retry').onclick=()=>location.reload();
-window.scenes={};
-const adapter=document.createElement('script');
-adapter.onload=launch;adapter.onerror=failure;
-adapter.src='../'+project.adapter+'-controls.js?v=1101';
-document.body.append(adapter);
-if(new URLSearchParams(location.search).has('media'))$('photos').click();
+function activate(target){
+  if(started||failed)return;
+  start=performance.now();started=true;
+  firstAction=target;
+  building.replaceChildren(icon('building'),document.createTextNode('הבניין'));
+  document.body.dataset.entry=target;
+  if(adapterReady)launch();else busy();
+}
+opening.addEventListener('pointerdown',e=>{
+  if(!started&&e.isPrimary&&e.button===0)origin=[e.clientX,e.clientY];
+});
+opening.addEventListener('pointermove',e=>{
+  if(!origin||!e.isPrimary||started)return;
+  const dx=e.clientX-origin[0],dy=e.clientY-origin[1];
+  if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){
+    gesture=dx>0?'right':'left';origin=null;activate('building');
+  }
+});
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>{origin=null});
+opening.addEventListener('click',e=>{if(!started&&!e.target.closest('button'))activate('building')});
+opening.addEventListener('wheel',e=>{
+  if(!started&&!e.ctrlKey&&Math.abs(e.deltaY)>2){gesture=e.deltaY>0?'minus':'plus';activate('building')}
+},{passive:true});
+const query=new URLSearchParams(location.search);
+if(query.has('media'))$('photos').click();
+// The public page is a full-window representation of the actual camera. Visitors
+// can go straight to a floor, tour, or render without waiting for an orbit first.
+let primed=false;
+function prepare(){
+  if(primed||started||gallery.open||document.hidden)return;
+  primed=true;
+  import('../prepare.js?v=1201').then(m=>{if(!started)m.prepare(id)}).catch(()=>{primed=false});
+}
+gallery.addEventListener('close',prepare);
+document.addEventListener('visibilitychange',prepare);
+if(document.readyState==='complete')prepare();
+else addEventListener('load',prepare,{once:true});
 })();

@@ -3,7 +3,7 @@ window.collection={
     "name": "בית הלר",
     "place": "פארק תמר, רחובות",
     "adapter": "heller",
-    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1102",
+    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1201",
     "media": [
       {
         "title": "בית הלר מהכיכר",
@@ -37,7 +37,7 @@ window.collection={
     "name": "משרדים בנס ציונה",
     "place": "מגרש 4002",
     "adapter": "ness",
-    "scene": "media/show/ness-ziona/live/index.html?shot=hero&v=1102",
+    "scene": "media/show/ness-ziona/live/index.html?shot=hero&v=1201",
     "media": [
       {
         "title": "מבט מהכיכר",
@@ -71,7 +71,7 @@ window.collection={
     "name": "מזכרת בתיה",
     "place": "מגרש 300",
     "adapter": "mazkeret",
-    "scene": "media/show/mazkeret/tour/index.html?view=campus&v=1102",
+    "scene": "media/show/mazkeret/tour/index.html?view=campus&v=1201",
     "media": [
       {
         "title": "המשרדים ואגף המגורים",
@@ -105,7 +105,7 @@ window.collection={
     "name": "רחובות עלית",
     "place": "מגרש 208",
     "adapter": "native",
-    "scene": "tours/scene.html?v=1101#rehovot",
+    "scene": "tours/scene.html?v=1201#rehovot",
     "media": [
       {
         "title": "הרחוב והמסד",
@@ -123,7 +123,7 @@ window.collection={
     "name": "מתחם הרכבת רחובות",
     "place": "בניין המשרדים",
     "adapter": "native",
-    "scene": "rail/scene.html?v=1101#rail",
+    "scene": "rail/scene.html?v=1201#rail",
     "media": [
       {
         "title": "מול המסילות",
@@ -158,7 +158,7 @@ window.collection={
     "name": "מעונות גבים",
     "place": "שער הנגב",
     "adapter": "native",
-    "scene": "tours/scene.html?v=1101#gavim",
+    "scene": "tours/scene.html?v=1201#gavim",
     "media": [
       {
         "title": "מפגש החזיתות · אור יום",

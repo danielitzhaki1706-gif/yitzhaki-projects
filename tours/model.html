@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <title>פרויקטי יצחקי</title>
 <link rel="icon" href="../icon.svg">
-<link rel="stylesheet" href="../project.css?v=1102">
+<link rel="stylesheet" href="../project.css?v=1201">
 </head>
-<body>
+<body data-ready="preview">
 <main>
   <div id="selection" class="sr" aria-live="polite" aria-atomic="true"></div>
   <div id="stage"></div>
-  <div id="loading" role="status"><div class="message">
+  <div id="loading" role="status"><div class="message" hidden>
     <span class="progress"></span><strong id="status">טעינת הבניין</strong>
     <button id="retry" hidden>ניסיון נוסף</button>
   </div></div>
@@ -41,7 +41,7 @@
     <div role="status" id="notice" hidden></div>
     <section class="plate" id="actions" aria-label="אפשרויות במבט הנוכחי" hidden></section>
     <nav class="plate" aria-label="תצוגת הפרויקט">
-      <button data-mode="building" data-i="building">הבניין</button>
+      <button data-mode="building" data-i="play">תלת־ממד</button>
       <button data-mode="floors" data-i="layers">קומות</button>
       <button data-mode="walk" data-i="walk">סיור</button>
       <button id="photos" data-i="photos" aria-haspopup="dialog">הדמיות</button>
@@ -59,7 +59,7 @@
     <button id="next" data-i="left" aria-label="הבאה"></button>
   </div>
 </dialog>
-<script src="../collection.js?v=1102"></script>
-<script src="../project.js?v=1102"></script>
+<script src="../collection.js?v=1201"></script>
+<script type="module" src="../project.js?v=1201"></script>
 </body>
 </html>

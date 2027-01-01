@@ -8,7 +8,7 @@ import { createLighting } from './lighting.d0ed1640.js';
 import { createVisualPipeline } from './visual-pipeline.3117fdb9.js';
 import { applyMaterialDetails, prewarmMaterialDetailPixels } from './material-detail.0f2cbcd3.js';
 import { createFacadeAtmosphere } from './facade-atmosphere.13e89a9b.js';
-import { loadContextV5 } from './context-v5.a4031bdf.js';
+import { loadContextV5 } from './context-v5.a4031bdf.js?v=1201';
 import { loadPresentationV5 } from './presentation-v5.326e338a.js';
 import { loadWorkspacePresentationV5 } from './workspace-presentation-v5.0e66f30b.js';
 import { createSectionLabels } from './section-labels.2235b879.js';
@@ -35,9 +35,9 @@ for (const level of serviceLayout.levels) {
   sectionLabels.prependZones(level.id,zones.slice(1));
   sectionLabels.setZones(level.id+':lifts',zones.slice(0,1));
 }
-import { fetchModel, takeCanvas } from './boot.296db03e.js';
+import { fetchModel, takeCanvas } from './boot.296db03e.js?v=1201';
 import { activeShot, requestedShot, registerShot, fitFilm, photoBridge } from './camera09.js';
-import { studioTools } from './studio.js';
+import { studioTools } from './studio.js?v=1201';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lowQuality = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 4);
 const wallExposureRoles = new Set(['wall', 'glass', 'door']);
@@ -142,7 +142,7 @@ async function loadProject() {
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
     if (location.protocol === 'file:') throw new Error('FILE_PROTOCOL');
-    const response = window.__nz08Manifest ? await window.__nz08Manifest : await fetch('./project.json', { signal: controller.signal, cache: 'no-cache' });
+    const response = window.__nz08Manifest ? await window.__nz08Manifest : await fetch('./project.json?v=1201', { signal: controller.signal, cache: 'no-cache' });
     window.__nz08Manifest=null;
     if (!response.ok) throw new Error(response.status === 404 ? 'MANIFEST_MISSING' : `HTTP ${response.status}`);
     state.project = validateProject(await response.json());
@@ -301,6 +301,9 @@ async function selectView(id, historyMode = 'none', requestedCamera = null) {
   let parsed, lease;
   try {
     const url = localUrl(model.url);
+    // This exterior, the ground survey and both finish layers are owned by
+    // the same scene. Build them in parallel, then compile their shaders once.
+    const surroundings = model.id === 'full-building' ? ensureUrbanContext(true) : null;
     lease = await modelCache.acquire(url, async ({ signal }) => {
       let manager = new THREE.LoadingManager();
       // Generate identical immutable finish pixels while bytes are in flight.
@@ -346,7 +349,7 @@ async function selectView(id, historyMode = 'none', requestedCamera = null) {
     prepareModel(parsed.scene);
     applyVisibility();
     applyCamera(view);
-    await lighting.ready;
+    await Promise.all([lighting.ready,surroundings]);
     if (token !== state.sequence) return;
     await compileScene();
     if (token !== state.sequence) return;
@@ -852,13 +855,13 @@ function syncUrbanContext() {
   context.setLook(state.light);
   ui['context-credit'].hidden = !context.rootObject.visible;
 }
-async function ensureUrbanContext() {
+async function ensureUrbanContext(startExterior = false) {
   if (!scene || state.contextLost || state.urbanContextAbort || state.contextCompiling) return;
   const spec = state.project?.context, presentationSpec = state.project?.presentation;
   const workspaceSpec = state.project?.workspacePresentation;
-  const needContext = spec && urbanContextVisible() && state.urbanContextPhase === 'idle';
+  const needContext = spec && (startExterior || urbanContextVisible()) && state.urbanContextPhase === 'idle';
   const needPresentation = presentationSpec && state.presentationPhase === 'idle' && (needContext || presentationContentPresent());
-  const needWorkspace = workspaceSpec && state.workspacePresentationPhase === 'idle' && workspacePresentationContentPresent();
+  const needWorkspace = workspaceSpec && state.workspacePresentationPhase === 'idle' && (startExterior || workspacePresentationContentPresent());
   if (!needContext && !needPresentation && !needWorkspace) return;
   const controller = new AbortController();
   state.urbanContextAbort = controller;
@@ -905,7 +908,7 @@ async function ensureUrbanContext() {
     syncUrbanContext();
     syncPresentation();
     studio.sync();
-    await compileScene();
+    if (!startExterior || state.phase === 'ready') await compileScene();
     if (!renderer || state.contextLost || controller.signal.aborted) { detachNewLayers(); return; }
     renderer.shadowMap.needsUpdate = true;
     for (const job of attached) {

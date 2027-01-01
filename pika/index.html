@@ -7,13 +7,17 @@
   <title>פיקא הרצל · מחקר חומרים</title>
   <meta name="description" content="פרט חזית להמחשה. טרם התקבל מודל תכנון מאומת לפרויקט.">
   <link rel="icon" href="../icon.svg">
-  <link rel="stylesheet" href="../project.css?v=1101">
-  <link rel="stylesheet" href="studio.css?v=1101">
+  <link rel="stylesheet" href="../project.css?v=1201">
+  <link rel="stylesheet" href="studio.css?v=1201">
   <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
 <main>
   <section id="viewport" tabindex="0" aria-label="פרט חזית בתלת־ממד" aria-describedby="help" hidden></section>
+  <picture id="preview">
+    <source media="(max-aspect-ratio: 4/5)" srcset="study-portrait.webp">
+    <img src="study-wide.webp" alt="פרט חזית לדוגמה עם חלונות ומרפסות בשני מפלסים" draggable="false" fetchpriority="high">
+  </picture>
   <div id="loading" role="status" hidden>
     <div class="message"><span class="progress"></span><strong>טעינת פרט החזית</strong></div>
   </div>
@@ -52,8 +56,9 @@
   </aside>
   <div id="bottom" hidden>
     <section class="plate" id="actions" aria-label="חומרי החזית">
+      <button id="start" aria-label="פתיחת הפרט בתלת־ממד"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l12 8-12 8z"/></svg>תלת־ממד</button>
       <label><span>חומר בחזית</span>
-        <select id="material"><option value="">כל החומרים</option></select>
+        <select id="material"><option value="">כל החומרים</option><option value="M01">המסגרת המינרלית</option><option value="M02">זיגוג בגוון מעושן</option><option value="M03">פרופילים בגמר גרפיט</option><option value="M04">אטמים שקועים</option><option value="M05">פסי גמר בגוון שמפניה</option><option value="M06">ריצוף קרמי בהיר</option><option value="M07">זכוכית המעקה</option><option value="M08">תחתית המרפסת</option><option value="M09">טיח פנים</option><option value="M10">וילונות פשתן</option><option value="M11">מפזר אור קווי</option></select>
       </label>
       <span id="material-note" class="sr" role="status"></span>
     </section>
@@ -78,6 +83,6 @@
   <p>בחירת חומר מציגה רק אותו. בחרו ״כל החומרים״ כדי לחזור לפרט השלם.</p>
   <a href="licenses.html">רישיונות התוכנה והגופנים</a>
 </dialog>
-<script src="navigation.js?v=1101" defer></script>
+<script src="navigation.js?v=1201" defer></script>
 </body>
 </html>

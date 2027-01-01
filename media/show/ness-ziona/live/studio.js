@@ -1,10 +1,11 @@
+import {fetchModel as download} from '../../../../transport.js?v=1201';
 import * as T from 'three';
 import {rail09} from './route09.js';
 import {refineSkin} from './skin09.js';
-import {overhead09} from './core09.js';
+import {overhead09} from './core09.js?v=1201';
 import {bindTouchControls} from './touch-controls.js';
 import { EXTRA8 } from './assets/detail/additions.js';
-import { reviseRoom } from './room-adjustments.js';
+import { reviseRoom } from './room-adjustments.js?v=1201';
 import { EXTRA } from './assets/detail/manifest.js';
 import { correctBoardroomCeiling } from './ceiling-correction-v06.db8b886c.js';
 import { correctServiceOpenings } from './service-openings-v061.e15d9558.js';
@@ -14,7 +15,10 @@ import { correctServiceOpenings } from './service-openings-v061.e15d9558.js';
 export function studioTools({ui,state,reducedMotion,lowQuality,selectView,applyCamera,applyVisibility,applyLighting,requestRender,resize,setMapOpen,switchTab,presentationMode,objectRole,sectionLabels,GLTFLoader,MeshoptDecoder,active}){
  const menu=bindTouchControls(ui,state,pause);
  const additions=['ground','floor-4','floor-5'].map(level=>({id:'room9-'+level,level,role:'furniture',isolated:true,modern:true}));
- const ALL_DETAILS=EXTRA.concat(EXTRA8,additions,{id:'legacy4-9',level:'floor-4',role:'furniture',isolated:true,modern:true});
+ // Three decorative foliage batches from the master GLB. Keep their native positions,
+ // UVs and lighting, but request them only after the exterior can be used.
+ const foliage={id:'context-leaves',role:'context',url:'./assets/models/context-leaves.22d39203.glb'};
+ const ALL_DETAILS=EXTRA.concat(EXTRA8,additions,foliage,{id:'legacy4-9',level:'floor-4',role:'furniture',isolated:true,modern:true});
  const $=id=>ui[id], on=(id,fn,event='click')=>$(id).addEventListener(event,fn);
  const set=(id,key,val)=>$(id).setAttribute('aria-'+key,String(val));
  const flags={furnish:true,cut:false,axis:'z',stack:false,quality:'auto',stops:0};
@@ -152,9 +156,14 @@ export function studioTools({ui,state,reducedMotion,lowQuality,selectView,applyC
        key===level||key==='full-building'&&(['context','entrance'].includes(role)||state.selectedId==='entrance'&&level==='ground');
    const enabled=id==='island8'?!state.urbanContext?.diagnostics?.survey09:spec.modern?!!state.gltf.scene.userData.core09:!(id==='floor-48'&&state.gltf.scene.userData.core09);
    const visible=enabled&&match&&(role!=='furniture'||flags.furnish)&&(role!=='ceiling'||!state.roofOpen)&&(role!=='entrance'||!state.wallsOpen);
-   if(!extras.has(id)&&visible){
+   if(!extras.has(id)&&visible&&(spec!==foliage||state.phase==='ready')){
     const d={id,root:null,failed:false,count:0};extras.set(id,d);
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL('./assets/detail/'+id+'.glb',import.meta.url).href).then(({scene:asset})=>{
+    const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const url=new URL(spec.url || './assets/detail/'+id+'.glb',import.meta.url);
+    const data=spec===foliage
+      ?download(url.href).then(bytes=>loader.parseAsync(bytes,new URL('.',url).href))
+      :loader.loadAsync(url.href);
+    data.then(({scene:asset})=>{
       if(disposed){tidy(asset);asset.traverse(n=>n.geometry?.dispose());return}
       const root=new T.Group();root.add(asset);root.name='08 '+id+' / detail proposal';root.userData={role,source_class:'illustrative'};
       asset.traverse(n=>{if(!n.isMesh)return;

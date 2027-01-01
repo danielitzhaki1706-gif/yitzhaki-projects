@@ -1,14 +1,14 @@
 import {siteLight,siteQuality} from '../site-light.js';
 import {planting} from '../planting.js';
-import {applyNearfieldRefinement,clipLegacyRampPavers} from '../nearfield-refinement.js?v=20261104-nf9';
+import {applyNearfieldRefinement,clipLegacyRampPavers,warmPaving} from '../nearfield-refinement.js?v=1201';
 import * as THREE from 'three';
 import {createWalkingPhysics} from './physics.js?v=20261022-r7';
-import {applySurfaceFinish} from '../surface-finish.js';
+import {applySurfaceFinish,warmSurfaces} from '../surface-finish.js?v=1201';
 import {applyMaterialDetail} from '../material-detail.js?v=20261024-r8';
 import {applyFurnitureRefinement} from '../furniture-refinement.js?v=20261013-r4-final';
 import {createContextLayer} from '../context-layer.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {configureModelLoader} from '../model-loader.js?v=20261022-r7';
+import {configureModelLoader,warmContext} from '../model-loader.js?v=1201';
 import {skipTransmissionPass,isFoliageMaterial,orientOpenSurfacesUp} from '../render-passes.js?v=20261022-r7';
 import {navigators,doorSegments} from './route.js';
 import {batchStatic} from './batching.js?v=20261022-r7';
@@ -106,6 +106,9 @@ async function load(which){
     object.traverse(o=>{if(o.isMesh&&o.name.startsWith('Presentation_batch_')&&isFoliageMaterial(o.material))skipTransmissionPass(o,()=>renderer.getRenderTarget()===visual.target);});},
    onChange:status=>{visualRevision++;if(siteContext)siteContext.visible=mode==='ground'&&!status.ready;renderer.shadowMap.needsUpdate=true;}
   });
+  warmPaving(true);warmPaving(false);
+  warmSurfaces().catch(()=>{});
+  warmContext();
   surroundings=visualContext.load();
  }
  const gltf=await loader.loadAsync(modelUrl,e=>{

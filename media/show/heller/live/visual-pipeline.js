@@ -84,7 +84,14 @@ export function createVisualPipeline(renderer,scene,camera,{onFallback=()=>{}}={
  // for the target the next frame renders into, so the first frame does not stall.
  async function compile(timeout=4000,object=scene){
   if(!renderer.compileAsync)return;const previous=renderer.getRenderTarget();let pending;
-  try{renderer.setRenderTarget(sceneTarget);pending=renderer.compileAsync(object,camera,object===scene?null:scene);}finally{renderer.setRenderTarget(previous);}
+  // Never build programs for the thousands of archived, unbatched meshes.
+  // Three's compile traverses every descendant, including hidden layers.
+  // The flat list borrows references without changing parentage or transforms.
+  const visible=new THREE.Group();
+  const add=o=>{if(o.material&&o.layers.test(camera.layers))visible.children.push(o);};
+  if(object===scene)scene.traverseVisible(add);
+  else for(const child of object.children)child.traverseVisible(add);
+  try{renderer.setRenderTarget(sceneTarget);pending=renderer.compileAsync(visible,camera,scene);}finally{renderer.setRenderTarget(previous);}
   await Promise.race([pending,new Promise(resolve=>setTimeout(resolve,timeout))]);
  }
  // Interval between two consecutive rendered frames while the camera moves.

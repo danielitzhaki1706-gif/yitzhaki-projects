@@ -11,6 +11,9 @@
   body>:not(canvas,script){display:none!important}
   body>canvas{display:block;position:fixed;inset:0;touch-action:none}
 </style>
+<link rel="preload" as="fetch" href="lighting/sky-cubeuv.raw" crossorigin="anonymous"/>
+<link rel="preload" as="script" href="assets/model-bundle.js?v=1201"/>
+<script src="assets/packed12.js?v=1201"></script>
 </head>
 <body data-kind="tours" data-mode="map">
 <!-- The WebGL engines consume the following form elements as their control
@@ -40,10 +43,12 @@
   const activeId=location.hash.slice(1);
   window.EDITION=window.EDITION.filter(p=>['rehovot','gavim'].includes(p.id)&&p.id===activeId);
   window.liveSite={id:activeId};
+  const path=window.EDITION[0]?.model?.lite?.split('?')[0];
+  window.Packed12?.warm(window.PUBLIC_GEOMETRY?.[path]);
   window.PORTFOLIO=Object.fromEntries(window.EDITION.map(p=>[p.id,p]));
 </script>
 <script src="../main-controls.js?v=1101"></script>
 <script src="assets/decode.js?v=1101"></script>
-<script src="assets/model-bundle.js?v=1101"></script>
+<script src="assets/model-bundle.js?v=1201"></script>
 </body>
 </html>

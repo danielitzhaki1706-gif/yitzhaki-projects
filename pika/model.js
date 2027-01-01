@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=id=>document.getElementById(id);
-export async function init(unavailable){
+export async function init(unavailable, bytes){
  const root=$('viewport'), renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  renderer.domElement.addEventListener('webglcontextlost', event => {event.preventDefault(); unavailable();});
  root.append(renderer.domElement);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
@@ -20,11 +20,11 @@ export async function init(unavailable){
  const draw=()=>{if(!root.hidden)renderer.render(scene,camera)};
  function resize(){if(!root.clientWidth||!root.clientHeight)return;renderer.setSize(root.clientWidth,root.clientHeight);camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();draw()}
  resize();control.addEventListener('change',draw);
- const study=(await new GLTFLoader().loadAsync('models/facade-study.glb')).scene;scene.add(study);
- const names={M01:'המסגרת המינרלית',M02:'זיגוג בגוון מעושן',M03:'פרופילים בגמר גרפיט',M04:'אטמים שקועים',M05:'פסי גמר בגוון שמפניה',M06:'ריצוף קרמי בהיר',M07:'זכוכית המעקה',M08:'תחתית המרפסת',M09:'טיח פנים',M10:'וילונות פשתן',M11:'מפזר אור קווי'};
+ const study=(await new GLTFLoader().parseAsync(bytes,new URL('models/',document.baseURI).href)).scene;scene.add(study);
+ const chooser=$('material'),names=new Set([...chooser.options].map(o=>o.value));
  const materials=new Map(),counts=new Map();
- study.traverse(o=>{if(!o.isMesh)return;const ids=new Set();for(const mat of [].concat(o.material)){const id=mat.name.match(/^M\d\d/)?.[0];if(!names[id])continue;materials.set(mat,{id,visible:mat.visible});ids.add(id)}for(const id of ids)counts.set(id,(counts.get(id)||0)+1)});
- const chooser=$('material');for(const id of [...counts.keys()].sort())chooser.add(new Option(names[id],id));
+ study.traverse(o=>{if(!o.isMesh)return;const ids=new Set();for(const mat of [].concat(o.material)){const id=mat.name.match(/^M\d\d/)?.[0];if(!names.has(id))continue;materials.set(mat,{id,visible:mat.visible});ids.add(id)}for(const id of ids)counts.set(id,(counts.get(id)||0)+1)});
+ if(counts.size!==names.size-1)throw Error('Unexpected material catalog');
  function showMaterial(id){
   // A neutral backdrop keeps isolated light and transparent finishes legible.
   ground.visible=!id;
@@ -41,8 +41,7 @@ export async function init(unavailable){
  // Distance fog belongs to the studio floor, not the material sample.
  for(const material of materials.keys())material.fog=false;
  scene.fog=new T.FogExp2(0xe1eaee,.024);
- const req=new URLSearchParams(location.search).get('material');
- showMaterial(counts.has(req)?req:'');
+ choose(counts.has(chooser.value)?chooser.value:'');
  // Fit every corner of the study within the camera, leaving room for the toolbar.
  function fit(){
   const dir=new T.Vector3(.55,.32,1).normalize();

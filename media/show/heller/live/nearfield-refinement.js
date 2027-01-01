@@ -7,8 +7,9 @@ let payload;
 let paverPayload;
 const hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
 
-function paverMaterial(THREE,privateSide){
- if(tileMaterials.has(privateSide))return tileMaterials.get(privateSide);
+// The 1024² paving maps are derived from the original metric equations.
+// Generate the pixels off the render thread during the model download.
+export function pavingPixels(privateSide){
  const size=1024,period=1.2,unitX=privateSide?.30:.20,unitY=privateSide?.30:.10;
  const color=new Uint8Array(size*size*4),normal=new Uint8Array(size*size*4),rough=new Uint8Array(size*size*4);
  const sample=(u,v)=>{const row=Math.floor(v/unitY),x=u+(row%2)*unitX*.5,col=Math.floor(x/unitX),dx=x/unitX-col,dy=v/unitY-row;return {row,col,edge:Math.min(dx*unitX,(1-dx)*unitX,dy*unitY,(1-dy)*unitY)};};
@@ -22,6 +23,29 @@ function paverMaterial(THREE,privateSide){
   normal.set([128+Math.round(nx/l*127),128+Math.round(ny/l*127),128+Math.round(127/l),255],k);
   const r=joint?244:216+Math.round(grain*12);rough.set([r,r,r,255],k);
  }
+ return {size,period,color,normal,rough};
+}
+const pavingJobs=new Map();
+export function warmPaving(privateSide){
+ if(pavingJobs.has(privateSide))return pavingJobs.get(privateSide);
+ const job=new Promise(resolve=>{
+  let worker,timer;
+  function complete(pixels){clearTimeout(timer);worker?.terminate();resolve(pixels);}
+  try{
+   worker=new Worker(new URL('./paving-worker.js?v=1201',import.meta.url),{type:'module'});
+   worker.onmessage=event=>complete(event.data);
+   worker.onerror=()=>complete(null);
+   timer=setTimeout(()=>complete(null),5000);
+   worker.postMessage(privateSide);
+  }catch{complete(null);}
+ });
+ pavingJobs.set(privateSide,job);
+ return job;
+}
+async function paverMaterial(THREE,privateSide){
+ if(tileMaterials.has(privateSide))return tileMaterials.get(privateSide);
+ const {size,period,color,normal,rough}=await warmPaving(privateSide)||pavingPixels(privateSide);
+ pavingJobs.delete(privateSide);
  const texture=(data,srgb=false)=>{const t=new THREE.DataTexture(data,size,size);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/period,1/period);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t;};
  const m=new THREE.MeshStandardMaterial({color:0xffffff,map:texture(color,true),normalMap:texture(normal),normalScale:new THREE.Vector2(.42,.42),roughnessMap:texture(rough),roughness:1,metalness:0});
  m.name=privateSide?'NF9 | A2 grey201 30cm staggered units':'NF9 | A5 municipal 10x20cm units';
@@ -36,7 +60,7 @@ export async function applyNearfieldRefinement(root,THREE){
  ]).catch(e=>{payload=null;throw e;});
  const [data,buffer]=await payload;
  if(data.schema!=='heller-nearfield-refinement-v1')throw Error('Invalid nearfield data');
- const materials={publicPaver:paverMaterial(THREE,false),privatePaver:paverMaterial(THREE,true),
+ const materials={publicPaver:await paverMaterial(THREE,false),privatePaver:await paverMaterial(THREE,true),
   foliage:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,side:THREE.DoubleSide}),
   granite:new THREE.MeshStandardMaterial({color:0x828480,vertexColors:true,roughness:.82}),
   soil:new THREE.MeshStandardMaterial({color:0x403629,roughness:1})};
@@ -88,11 +112,12 @@ export async function clipLegacyRampPavers(root,THREE){
  // The retained source forecourt tiles use the same A2 finish as the adjacent
  // registered overlay. Positions, normals and indices of uncut tiles stay exact.
  root.updateMatrixWorld(true);const v=new THREE.Vector3();let finished=0;
+ const paving=await paverMaterial(THREE,true);
  for(const name of data.finishNames){
   const object=named.get(THREE.PropertyBinding.sanitizeNodeName(name));if(!object?.isMesh)throw Error('Source paving finish not found');
   const g=object.geometry.clone(),p=g.attributes.position,uv=new Float32Array(p.count*2);
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(object.matrixWorld);uv[i*2]=v.x;uv[i*2+1]=-v.z;}
-  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));object.geometry=g;object.material=paverMaterial(THREE,true);finished++;
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));object.geometry=g;object.material=paving;finished++;
  }
  const stats={version:VERSION,clippedPavers:prepared.length,finishedPavers:finished,rampSurfaceChanged:false};root.userData.nearfieldRampClip=stats;clipped.set(root,stats);return stats;
 }
