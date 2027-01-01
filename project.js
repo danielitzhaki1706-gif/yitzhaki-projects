@@ -34,6 +34,13 @@ $('place').textContent=project.place;
 document.title=project.name+' · פרויקטי יצחקי';
 $('home').href='../index.html#'+id;
 const gallery=$('gallery'),stage=$('stage');
+// Only the opening wait uses the first frame. A floor or tour change never shows the exterior.
+const opening=$('loading');
+const still=suffix=>'url("'+new URL('../openings/'+id+suffix+'.webp',location.href).href+'")';
+opening.style.setProperty('--wide',still(''));
+opening.style.setProperty('--portrait',still('-portrait'));
+opening.classList.add('opening');
+$('credit').hidden=['gavim','rail'].includes(id);
 let reader, state={}, frame, alarm, timer, tick, queued, generation=0;
 let failed=false, start=performance.now(),restoreFocus='';
 function rememberFocus(){
@@ -64,7 +71,7 @@ function loading(busy){
   if(busy===!$('loading').hidden && !failed)return;
   $('loading').hidden=!busy;
   stage.setAttribute('aria-busy',String(busy));stage.inert=busy;
-  if(!busy){clearTimeout(alarm);$('retry').hidden=true}
+  if(!busy){opening.classList.remove('opening');clearTimeout(alarm);$('retry').hidden=true}
 }
 function busy(){
   rememberFocus();
@@ -73,12 +80,12 @@ function busy(){
   modes.forEach(b=>b.disabled=true);
   $('settings').disabled=$('reset').disabled=true;
   document.body.dataset.ready='loading';
-  $('status').textContent='טעינת '+project.name;
+  $('status').textContent=opening.classList.contains('opening')?'טוענים את התצוגה בתלת־ממד':'טעינת התצוגה';
   $('retry').hidden=true;
   document.querySelector('.progress').hidden=false;
   clearTimeout(alarm);
   alarm=setTimeout(()=>{
-    $('status').textContent='הטעינה מתארכת. אפשר לצפות בהדמיות בינתיים.';
+    $('status').textContent='עדיין טוענים. בינתיים אפשר לפתוח את ההדמיות.';
     $('retry').hidden=false;
   },25000);
 }

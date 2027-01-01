@@ -3,7 +3,7 @@ window.collection={
     "name": "בית הלר",
     "place": "פארק תמר, רחובות",
     "adapter": "heller",
-    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1101",
+    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1102",
     "media": [
       {
         "title": "בית הלר מהכיכר",
@@ -37,7 +37,7 @@ window.collection={
     "name": "משרדים בנס ציונה",
     "place": "מגרש 4002",
     "adapter": "ness",
-    "scene": "media/show/ness-ziona/live/index.html?shot=hero&v=1101",
+    "scene": "media/show/ness-ziona/live/index.html?shot=hero&v=1102",
     "media": [
       {
         "title": "מבט מהכיכר",
@@ -71,7 +71,7 @@ window.collection={
     "name": "מזכרת בתיה",
     "place": "מגרש 300",
     "adapter": "mazkeret",
-    "scene": "media/show/mazkeret/tour/index.html?view=campus&v=1101",
+    "scene": "media/show/mazkeret/tour/index.html?view=campus&v=1102",
     "media": [
       {
         "title": "המשרדים ואגף המגורים",

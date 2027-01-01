@@ -8,6 +8,7 @@
 <title>פרוייקטי יצחקי</title>
 <link href="data:," rel="icon"/>
 <link href="viewer.css" rel="stylesheet"/>
+<link rel="preload" as="script" href="packed/mazkeret-full.js"/>
 
 <script src="assets/catalog.js"></script>
 <script>
@@ -36,7 +37,7 @@ if(film)document.documentElement.classList.add('film');
 </head>
 <body data-kind="tours" data-mode="map">
 <div id="hud"><strong id="name"></strong><select aria-label="איכות המודל" id="quality"><option value="lite">צפייה קלה</option><option title="הפחתת רזולוציה בתנועה בלבד. עצירה מחזירה חדות מלאה." value="eco">תנועה חסכונית</option><option value="full">פירוט מלא</option></select><select aria-label="בחירת נקודת מבט" id="angles"><option value="">מבט כללי</option></select><button aria-pressed="false" hidden="" id="drive">נסיעה לחניון</button><button hidden="" id="direction">נסיעה החוצה</button><button aria-pressed="false" hidden="" id="surround">סביבת הרחוב</button><button aria-pressed="false" hidden="" id="streetmap"></button><button id="reset">מבט פתיחה</button><button aria-pressed="false" id="turn">סיבוב אוטומטי</button></div><nav aria-label="מבטים נבחרים" hidden="" id="walkpoints"></nav><div hidden="" id="trip"><button aria-pressed="false" id="pause">השהיה</button><b id="place"></b><span id="metric"></span><input aria-label="מרחק נסיעה במטרים" id="station" min="0" type="range"/></div><div id="status" role="status">בטעינה…</div><div id="err"></div>
-<div id="loading"><img alt="" src="../media/day-corner.webp"/><span>טוען את הסיור במזכרת בתיה</span></div>
+<div id="loading"><span>טוען את הסיור במזכרת בתיה</span></div>
 
 <div hidden="" id="notice" role="alert"></div>
 <div id="dock">

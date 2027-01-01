@@ -52,6 +52,20 @@ select{min-width:0;max-width:185px;height:44px;border-radius:9px;border:1px soli
 #loading{display:grid;place-items:center;background:linear-gradient(160deg,#d2e5e9,#f5f9f8);padding:24px}
 .message{display:flex;flex-direction:column;gap:14px;align-items:center;background:transparent;color:var(--ink);box-shadow:none}
 .progress{width:44px;height:44px;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite}
+#loading.opening{
+  background:#d9e5e8 var(--wide) center / cover no-repeat;
+  align-items:end;padding:12px 12px calc(var(--foot) + 78px);
+}
+.opening .message{
+  border-radius:14px;max-width:min(100%,460px);font-size:15px;
+  padding:9px 14px;flex-direction:row;justify-content:center;gap:10px;
+  color:white;background:rgb(13 46 47 / .94);box-shadow:0 3px 12px #0d292923;
+}
+.opening strong{font-size:15px;font-weight:500;line-height:1.4}
+.opening .progress{flex:none;width:19px;height:19px;border-width:2px;border-color:#ffffff54;border-top-color:white}
+.opening #retry{flex:none;background:var(--paper);color:var(--ink)}
+@media(max-aspect-ratio:4/5){#loading.opening{background-image:var(--portrait)}}
+@media(max-height:530px) and (orientation:landscape){#loading.opening{padding-bottom:calc(var(--foot) + 60px)}}
 @keyframes spin{to{transform:rotate(1turn)}}
 #retry,button[aria-pressed=true],#custom button[aria-pressed=true],#actions button[aria-pressed=true]{background:var(--teal);color:#fff}
 #gallery{padding:0;border:none;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:#0c2022;color:var(--ink);overflow:hidden}
