@@ -3,33 +3,38 @@ window.collection={
     "name": "בית הלר",
     "place": "פארק תמר, רחובות",
     "adapter": "heller",
-    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1301",
+    "scene": "media/show/heller/live/index.html?tab=building&scene=signature&v=1401",
     "media": [
       {
         "title": "בית הלר מהכיכר",
         "src": "show/heller/media/final-street.webp",
-        "caption": "קיר המסך המעוגל והמרפסות הפונות לכיכר."
+        "caption": "קיר המסך המעוגל והמרפסות הפונות לכיכר.",
+        "note": "סביבה מורחבת להמחשה"
       },
       {
         "title": "קבלת מבקרים",
         "src": "show/heller/media/final-lobby.webp",
-        "caption": "הצעת עיצוב להמחשה · שתי עמדות קבלה בלובי."
+        "caption": "הצעת עיצוב להמחשה · שתי עמדות קבלה בלובי.",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "חלל העבודה",
         "src": "show/heller/media/final-office.webp",
-        "caption": "הצעת עיצוב להמחשה · עמדות העבודה לצד החזית המעוגלת."
+        "caption": "הצעת עיצוב להמחשה · עמדות העבודה לצד החזית המעוגלת.",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "חדר הישיבות",
         "src": "show/heller/media/final-meeting.webp",
-        "caption": "הצעת עיצוב להמחשה · העמדה מוצעת סביב שולחן הישיבות."
+        "caption": "הצעת עיצוב להמחשה · העמדה מוצעת סביב שולחן הישיבות.",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "סרט הפרויקט",
         "src": "show/heller/media/Beit-Heller.mp4",
         "type": "video",
-        "poster": "show/heller/media/final-street.webp"
+        "poster": "show/heller/media/final-street.webp",
+        "note": "סביבה מורחבת להמחשה"
       }
     ]
   },
@@ -37,27 +42,31 @@ window.collection={
     "name": "משרדים בנס ציונה",
     "place": "מגרש 4002",
     "adapter": "ness",
-    "scene": "media/show/ness-ziona/live/index.html?shot=hero&v=1201",
+    "scene": "media/show/ness-ziona/live/index.html?shot=hero&v=1401",
     "media": [
       {
         "title": "מבט מהכיכר",
         "src": "show/ness-ziona/media/final-street.webp",
-        "caption": "חזית הזכוכית מעבר למעגל התנועה."
+        "caption": "חזית הזכוכית מעבר למעגל התנועה.",
+        "note": "הדמיה להמחשה"
       },
       {
         "title": "דלפק הקבלה",
         "src": "show/ness-ziona/media/final-lobby.webp",
-        "caption": "הצעת עיצוב להמחשה · אבן בהירה ועץ בלובי הכפול."
+        "caption": "הצעת עיצוב להמחשה · אבן בהירה ועץ בלובי הכפול.",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "חדר הישיבות",
         "src": "show/ness-ziona/media/final-meeting.webp",
-        "caption": "הצעת עיצוב להמחשה · קומה 4 · שולחן משותף מול החזית."
+        "caption": "הצעת עיצוב להמחשה · קומה 4 · שולחן משותף מול החזית.",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "המרפסת",
         "src": "show/ness-ziona/media/final-terrace.webp",
-        "caption": "הצעת עיצוב להמחשה · שולחנות ישיבה בין ערוגות השתילה."
+        "caption": "הצעת עיצוב להמחשה · שולחנות ישיבה בין ערוגות השתילה.",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "סרט הסיור",
@@ -72,7 +81,7 @@ window.collection={
     "name": "מזכרת בתיה",
     "place": "מגרש 300",
     "adapter": "mazkeret",
-    "scene": "media/show/mazkeret/tour/index.html?view=campus&v=1201",
+    "scene": "media/show/mazkeret/tour/index.html?view=campus&v=1401",
     "media": [
       {
         "title": "המשרדים ואגף המגורים",
@@ -87,12 +96,14 @@ window.collection={
       {
         "title": "מבואת המעליות",
         "src": "show/mazkeret/media/dusk-lobby.webp",
-        "caption": "עיצוב פנים להמחשה · קומת הקרקע"
+        "caption": "עיצוב פנים להמחשה · קומת הקרקע",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "הסלון והמרפסת",
         "src": "show/mazkeret/media/final-living.webp",
-        "caption": "עיצוב פנים להמחשה · קומה 2 · טיפוס A"
+        "caption": "עיצוב פנים להמחשה · קומה 2 · טיפוס A",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "מהרחוב אל הרחבה",
@@ -107,7 +118,7 @@ window.collection={
     "name": "רחובות עלית",
     "place": "מגרש 208",
     "adapter": "native",
-    "scene": "tours/scene.html?v=1201#rehovot",
+    "scene": "tours/scene.html?v=1401#rehovot",
     "media": [
       {
         "title": "הרחוב והמסד",
@@ -126,27 +137,25 @@ window.collection={
     "name": "מתחם הרכבת רחובות",
     "place": "בניין המשרדים",
     "adapter": "native",
-    "scene": "rail/scene.html?v=1201#rail",
+    "scene": "rail/scene.html?v=1401#rail",
     "media": [
-      {
-        "title": "מול המסילות",
-        "src": "show/rail/warm-corner.webp",
-        "caption": "אור אחרון"
-      },
       {
         "title": "הכניסה המערבית",
         "src": "show/rail/warm-approach.webp",
-        "caption": "מבט מהשביל"
+        "caption": "מבט מהשביל",
+        "note": "הדמיה להמחשה"
       },
       {
         "title": "דלפק הקבלה",
         "src": "show/rail/final-lobby.webp",
-        "caption": "מבואה · קומת הקרקע · עיצוב מוצע"
+        "caption": "מבואה · קומת הקרקע · עיצוב מוצע",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "עמדות העבודה",
         "src": "show/rail/final-office.webp",
-        "caption": "משרדים · קומה 4 · עיצוב מוצע"
+        "caption": "משרדים · קומה 4 · עיצוב מוצע",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "מהרחוב אל קו הגג",
@@ -162,29 +171,31 @@ window.collection={
     "name": "מעונות גבים",
     "place": "שער הנגב",
     "adapter": "native",
-    "scene": "tours/scene.html?v=1201#gavim",
+    "scene": "tours/scene.html?v=1401#gavim",
     "media": [
       {
         "title": "מפגש החזיתות · אור יום",
         "src": "show/gavim/media/day-corner.webp",
-        "caption": "אור יום · Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+        "caption": "אור יום"
       },
       {
         "title": "לאורך חלונות הראווה",
         "src": "show/gavim/media/blue-shop.webp",
-        "caption": "מסחר להמחשה · Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+        "caption": "מסחר להמחשה",
+        "note": "הצעת עיצוב"
       },
       {
         "title": "אגף המסחר והחניון",
         "src": "show/gavim/media/day-parking.webp",
-        "caption": "מבט ממערב · Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+        "caption": "מבט ממערב"
       },
       {
         "title": "המרפסות והחלונות",
         "src": "show/gavim/media/warm-detail.webp",
-        "caption": "פרט 01 · Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+        "caption": "פרט 01"
       }
     ],
-    "routes": true
+    "routes": true,
+    "credit": "Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
   }
 };

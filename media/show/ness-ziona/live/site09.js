@@ -1,4 +1,4 @@
-import {fetchModel as download} from '../../../../transport.js?v=1201';
+import {fetchModel as download} from '../../../../transport.js?v=1401';
 import * as T from 'three';
 import {land09} from './assets/detail/land09.js';
 export async function site09(signal){

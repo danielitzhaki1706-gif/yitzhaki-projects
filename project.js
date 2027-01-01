@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 const id=location.hash.slice(1);
 if(!Object.hasOwn(window.collection,id)){location.replace('../index.html');return}
 const project=window.collection[id];
+if(id==='gavim'||id==='rehovot')document.querySelector('[data-mode="floors"]').textContent='אזורים';
 // Only create route navigation for projects with independently selectable routes.
 if(project.routes){
   const routes=document.createElement('button');
@@ -42,7 +43,7 @@ $('home').href='../index.html#'+id;
 const gallery=$('gallery'),stage=$('stage');
 // Only the opening wait uses the first frame. A floor or tour change never shows the exterior.
 const opening=$('loading');
-const still=suffix=>'url("'+new URL('../openings/'+id+suffix+'.webp'+(id==='heller'?'?v=1301':''),location.href).href+'")';
+const still=suffix=>'url("'+new URL('../openings/'+id+suffix+'.webp?v=1401',location.href).href+'")';
 opening.style.setProperty('--wide',still(''));
 opening.style.setProperty('--portrait',still('-portrait'));
 opening.classList.add('opening');
@@ -308,9 +309,17 @@ function show(i){
   $('film').replaceChildren(icon(video?'photos':'play'),document.createTextNode(video?'תמונות':'סרט'));
   $('film').onclick=()=>show(video?0:list.findIndex(x=>x.type==='video'));
   $('caption').textContent=m.title;
-  $('count').textContent=(index+1)+' מתוך '+list.length;
+  $('count').textContent=[m.note,(index+1)+' מתוך '+list.length].filter(Boolean).join(' · ');
   if(video){el.controls=true;el.playsInline=true;el.preload='metadata';el.poster='../media/'+m.poster;label(el,m.title)}
   else {el.alt=m.caption||m.title;el.draggable=false}
+  if(project.credit){
+    const details=document.createElement('details');
+    details.id='media-credit';details.className='plate';
+    const summary=document.createElement('summary');summary.textContent='מקור נתוני השטח';
+    const credit=document.createElement('div');credit.dir='ltr';credit.lang='en';
+    credit.textContent=project.credit;details.append(summary,credit);
+    $('media').append(details);
+  }
   el.onerror=()=>{if(el.isConnected)$('media').textContent='הקובץ לא נטען. אפשר לדפדף להדמיה הבאה.'};
   el.src='../media/'+m.src;
 }
@@ -391,11 +400,11 @@ const adapter=document.createElement('script');
 window.scenes={};
 // Even immediate visits (before the preview finishes downloading) share the
 // same byte cache across the initial preview and the WebGL frame.
-if(id==='heller'||id==='ness-ziona')import('./transport.js?v=1301').then(m=>m.share()).catch(()=>{});
+if(id==='heller'||id==='ness-ziona')import('./transport.js?v=1401').then(m=>m.share()).catch(()=>{});
 let adapterReady=false;
 adapter.onload=()=>{adapterReady=true;if(started)launch()};
 adapter.onerror=failure;
-adapter.src='../'+project.adapter+'-controls.js?v=1301';
+adapter.src='../'+project.adapter+'-controls.js?v=1401';
 document.body.append(adapter);
 $('settings').disabled=$('reset').disabled=true;
 $('retry').onclick=()=>location.reload();
@@ -430,7 +439,7 @@ let primed=false;
 function prepare(){
   if(primed||started||gallery.open||document.hidden)return;
   primed=true;
-  import('./prepare.js?v=1301').then(m=>{if(!started)m.prepare(id)}).catch(()=>{primed=false});
+  import('./prepare.js?v=1401').then(m=>{if(!started)m.prepare(id)}).catch(()=>{primed=false});
 }
 gallery.addEventListener('close',prepare);
 document.addEventListener('visibilitychange',prepare);

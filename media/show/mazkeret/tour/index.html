@@ -9,11 +9,11 @@
 <link href="data:," rel="icon"/>
 <link href="viewer.css" rel="stylesheet"/>
 <link rel="preload" as="script" href="packed/sky-cubeuv.js"/>
-<link rel="preload" as="script" href="assets/model-bundle.js?v=1201"/>
-<script src="../../../../tours/assets/packed12.js?v=1201"></script>
-<script src="assets/parts12.js?v=1201"></script>
+<link rel="preload" as="script" href="assets/model-bundle.js?v=1401"/>
+<script src="../../../../tours/assets/packed12.js?v=1401"></script>
+<script src="assets/parts12.js?v=1401"></script>
 
-<script src="assets/catalog.js"></script>
+<script src="assets/catalog.js?v=1401"></script>
 <script>
 window.STUDIO_PACKED=true;
 window.SINGLE_PROJECT='mazkeret';
@@ -31,7 +31,7 @@ const selected=params.get('quality')||({lite:'medium',eco:'low',full:'high'})[pa
 const quality=Object.hasOwn(levels,selected)?selected:(matchMedia('(max-width:860px),(pointer:coarse)').matches?'medium':'high');
 const [density,shadow,cap]=levels[quality],time=Object.hasOwn(modes,params.get('light'))?params.get('light'):'day';
 // Keep the same campus mesh on both portal layouts. Pixel density and shadows remain adaptive.
-window.profile07={film,gray,quality,modes,time,light:modes[time],shadow,full:window.parent!==window||!['low','medium'].includes(quality),ratio:()=>film?1:Math.min(density,Math.sqrt(cap*1e6/Math.max(1,innerWidth*innerHeight)))};
+window.profile07={film,gray,quality,modes,time,light:modes[time],shadow,full:true,ratio:()=>film?1:Math.min(density,Math.sqrt(cap*1e6/Math.max(1,innerWidth*innerHeight)))};
 if(film)document.documentElement.classList.add('film');
 })();
 
@@ -103,5 +103,5 @@ if(film)document.documentElement.classList.add('film');
 
 <div hidden="" id="warning07" role="status"></div>
 <script src="viewer.js"></script>
-<script src="assets/model-bundle.js?v=1201"></script>
+<script src="assets/model-bundle.js?v=1401"></script>
 </body></html>

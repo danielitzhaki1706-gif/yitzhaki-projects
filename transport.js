@@ -1,4 +1,4 @@
-import {packs} from './pieces.js?v=1301';
+import {packs} from './pieces.js?v=1401';
 const pending=new Map();
 const basename=url=>new URL(url,document.baseURI).pathname.split('/').pop();
 const supported='DecompressionStream' in window && 'Worker' in window;
@@ -47,7 +47,7 @@ export function prime(names,priority='low'){
 export function share(){window.modelArchive=archive}
 function decode(packed,record,signal){
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./unpack.js?v=1201',import.meta.url));
+    const worker=new Worker(new URL('./unpack.js?v=1401',import.meta.url));
     function close(){worker.terminate();signal?.removeEventListener('abort',abort)}
     function abort(){close();reject(new DOMException('Cancelled','AbortError'))}
     if(signal?.aborted)return abort();

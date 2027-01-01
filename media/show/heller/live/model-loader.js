@@ -1,4 +1,4 @@
-import {prime,fetchModel,hasPack} from '../../../../transport.js?v=1301';
+import {prime,fetchModel,hasPack} from '../../../../transport.js?v=1401';
 const query=new URLSearchParams(location.search);
 if((!query.has('tab') || query.get('tab')==='building') && (!query.has('model')||query.get('model')==='exterior')){
  prime(['exterior-furnished-r3.glb'],'high');

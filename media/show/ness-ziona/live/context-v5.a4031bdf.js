@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three/build/three.module.b20d35a0.js';
-import {site09} from './site09.js?v=1201';
+import {site09} from './site09.js?v=1401';
 import {roadside09} from './landscape09.js';
 import {relief09} from './relief09.js';
 import {createRoundabout} from './island.js';
@@ -31,73 +31,19 @@ export function createContextV5(data, { treeScene = null, site = null } = {}) {
     return m;
   };
   const material = (name, color, roughness = .85) => ownMaterial(new THREE.MeshStandardMaterial({ name, color, roughness }));
-  const mat = {
-    asphalt: material('V05 context asphalt', '#50545a', .94),
-    sidewalk: material('V05 context concrete walk', '#b7b0a1', .88),
-    cycleway: material('V05 context cycle route', '#72918c', .91),
-    green: material('V05 context dry Mediterranean ground', '#818468', 1),
-    horizon: material('V05 context horizon ground', '#898778', 1),
-    curb: material('V05 context curb edge', '#bfb8a9', .9),
-  };
-  for(const [name,color] of Object.entries(data.environment_v07?.surface_materials || {})) mat[name]=material('V07 '+name,color,1);
-  if(data.environment_v07){
-   mat.horizon.color.set('#83826a');mat.soil.color.set('#89846b');
-   mat.asphalt.color.set('#525861');mat.cycleway.color.set('#758887');
-   mat.sidewalk.color.set('#bdb4a0')
-  }
+  const horizonMaterial=material('V05 horizon ground',data.environment_v07?'#83826a':'#898778',1);
   const add = (g, m, name, castShadow = false) => {
     ownedGeometries.add(g); const mesh = new THREE.Mesh(g, m);
     mesh.name = name; mesh.castShadow = castShadow; mesh.receiveShadow = true;
     mesh.userData.presentationOnly = true;
     rootObject.add(mesh); meshes.push(mesh); return mesh;
   };
-  // All 35 markings have one finish. Merge them without changing vertices.
-  const surfaces=[],lines={kind:'marking',id:'08 / road markings',vertices:[],indices:[]};
-  if(site){site.addCrowns(data.trees);rootObject.add(site.root)}
-  for(const item of site?[]:data.surfaces){
-    if(item.kind==='marking'&&!item.colors){
-     const offset=lines.vertices.length;
-     lines.vertices.push(...item.vertices);
-     for(const i of item.indices)lines.indices.push(i+offset)
-    }else surfaces.push(item)
-  }
-  if(lines.vertices.length)surfaces.push(lines);
-  const maps=new Map();
-  for (const surface of surfaces) {
-    const values = surface.vertices.flatMap(([x,y,z]) => v3(x,y,z));
-    // Blender planar triangulation winding maps correctly to Y-up.
-    const g=geometry(values,surface.indices);
-    let m=mat[surface.kind];
-    if(surface.colors){g.setAttribute('color',new THREE.Float32BufferAttribute(surface.colors.flat(),3));m=ownMaterial(m.clone());m.vertexColors=true;}
-    if(['soil','asphalt','sidewalk','green','cycleway'].includes(surface.kind)){
-      const positions=g.getAttribute('position'),uv=new Float32Array(positions.count*2);
-      for(let i=0;i<positions.count;i++){uv[i*2]=positions.getX(i);uv[i*2+1]=positions.getZ(i)}
-      g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-      const terrain=['soil','green'].includes(surface.kind);
-      if(!maps.has(terrain)){
-      const n=256,bytes=new Uint8Array(n*n*4);
-      let seed=42273;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
-      const bands=[4,8,16,32,64,128].map(size=>({size,weight:1/Math.pow(size*.25,.35),v:Array.from({length:size*size},()=>rand()-.5)}));
-      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-        let v=0;for(const b of bands){
-          const u=x*b.size/n,w=y*b.size/n,i=u|0,j=w|0,tx=u-i,ty=w-j;
-          const a=(r,c)=>b.v[(r%b.size)*b.size+(c%b.size)];
-          v+=((1-tx)*((1-ty)*a(i,j)+ty*a(i,j+1))+tx*((1-ty)*a(i+1,j)+ty*a(i+1,j+1)))*b.weight
-        }
-        const grain=(rand()-.5)*(terrain?.17:.12),shade=Math.max(.42,Math.min(1,.84+grain+(terrain?.19:.118)*v));
-        const r=4*(y*n+x);bytes[r]=shade*255;bytes[r+1]=Math.min(1,shade+(terrain?.075:0)*v)*255;bytes[r+2]=shade*255;bytes[r+3]=255
-      }
-      const map=new THREE.DataTexture(bytes,n,n);ownedTextures.add(map);map.generateMipmaps=true;map.wrapS=map.wrapT=THREE.RepeatWrapping;
-      map.repeat.setScalar(terrain?.021:.21);map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.anisotropy=4;map.needsUpdate=true;maps.set(terrain,map);
-      }
-      m.map=maps.get(terrain);
-    }
-    add(g, m, surface.id);
-  }
+  if(!site?.report)throw Error('Site survey not available');
+  site.addCrowns(data.trees);rootObject.add(site.root);
   // Below the existing 600 m diameter terrain at the overlap, never over a ramp.
   const horizon = new THREE.RingGeometry(290, data.horizon_radius_m || 1200, 128);
   horizon.rotateX(-Math.PI / 2); horizon.translate(18, -1.135, 20);
-  add(horizon, mat.horizon, 'V05 horizon extension');
+  add(horizon, horizonMaterial, 'V05 horizon extension');
   for (const building of data.buildings) {
     const wall = [], glass = [], roof = [];
     const outline = building.polygon, h = building.height_m, z = building.base_z;
@@ -125,11 +71,6 @@ export function createContextV5(data, { treeScene = null, site = null } = {}) {
     add(geometry(wall),stone,`OSM ${building.id} mass`,true);
     add(geometry(glass),glazing,`OSM ${building.id} windows`,false);
     add(rg,stone,`OSM ${building.id} roof`,true);
-  }
-  if (!site&&data.curb_edges?.length) {
-    const values=[];
-    for (const [a,b] of data.curb_edges) addQuad(values,v3(a[0],a[1],a[2]-.125),v3(b[0],b[1],b[2]-.125),v3(b[0],b[1],b[2]),v3(a[0],a[1],a[2]));
-    mat.curb.side=THREE.DoubleSide;add(geometry(values),mat.curb,'V05 road curb edges');
   }
   let treeMeshCount=0,nearTreeCount=0,instancedTreeTriangles=0;
   const lodTreeMeshes={near:0,far:0};
@@ -264,7 +205,7 @@ export async function loadContextV5({ dataUrl, treeUrl, loader, signal, quality=
    const gltf=await loader.parseAsync(await r.arrayBuffer(),new URL('.',url).href);
    return gltf.scene
   }
-  const [data,compact,site]=await Promise.all([load(base,'data'),load(new URL('./assets/context/canopy08.glb',import.meta.url),'mesh'),site09(signal).catch(e=>{if(!signal?.aborted)console.warn('Using original landscape.',e);return null})]);
+  const [data,compact,site]=await Promise.all([load(base,'data'),load(new URL('./assets/context/canopy08.glb',import.meta.url),'mesh'),site09(signal)]);
   const result=createContextV5(data,{treeScene:compact,site});
   if(signal?.aborted){result.dispose();signal.throwIfAborted();}
   let wanted=false,phase='idle',done=false;

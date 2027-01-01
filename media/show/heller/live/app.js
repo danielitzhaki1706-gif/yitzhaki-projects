@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {configureModelLoader,warmContext} from './model-loader.js?v=1301';
+import {configureModelLoader,warmContext} from './model-loader.js?v=1401';
 import {skipTransmissionPass,isFoliageMaterial,orientOpenSurfacesUp} from './render-passes.js?v=20261022-r7';
 import {responsiveFov} from './camera-fit.js';
 import {galleryShot,fitShot} from './shot-fit.js';
@@ -44,7 +44,7 @@ const $=id=>document.getElementById(id);
 // Start floor metadata in parallel with the exterior.
 const json=(url,fallback)=>fetch(url).then(r=>{if(r.ok)return r.json();if(fallback!==undefined)return fallback;throw Error('Unavailable: '+url);},error=>{if(fallback!==undefined)return fallback;throw error;});
 const [config,regionCatalogData,floorLabelData,modelIndex,sourceIndex,completionManifests]=await Promise.all([
- json('./assets/viewer.json'),json('./assets/regions.json?v=20261021-r6'),json('./assets/floor-labels.json'),json('./assets/floor-model-index.json'),
+ json('./assets/viewer.json?v=1401'),json('./assets/regions.json?v=20261021-r6'),json('./assets/floor-labels.json'),json('./assets/floor-model-index.json?v=1401'),
  {},json('./assets/floor-completions/index.json',[])
 ]);
 config['basement-stack']={title:'מערכת המרתפים',evidence:'ארבע קומות במערכת צירים משותפת; הפרדה אנכית לצפייה בלבד.',lightingPreset:'floor-overview',views:[{label:'מערכת המרתפים',position:[83,64,82],target:[20,3,10],fov:38}]};
@@ -437,7 +437,23 @@ document.addEventListener('keydown',e=>{
   const looks=['morning','daylight','golden','twilight'];setAtmosphere(looks[(looks.indexOf(currentLook)+1)%looks.length]);
  }
 });
-const initialQuery=new URLSearchParams(location.search),initialFloor=floors.findIndex(f=>f.id===initialQuery.get('floor'));
+const initialQuery=new URLSearchParams(location.search);
+// Legacy room links belong to the floor explorer. The building tab always
+// renders the registered exterior with its 08 shell and finish layers.
+const legacy=initialQuery.get('model');
+if(legacy&&legacy!=='exterior'){
+ const mode=legacy==='stair-west'?'office-stair-west-01':legacy;
+ const floor=regionCatalog.floors.find(f=>f.regions.some(r=>r.mode===mode));
+ if(floor&&!initialQuery.has('floor')&&initialQuery.get('tab')!=='sections'){
+  const choices=floor.regions.filter(r=>r.mode===mode);
+  const area=choices.find(r=>r.view===Number(initialQuery.get('camera')))||choices[0];
+  initialQuery.set('tab','floors');initialQuery.set('floor',floor.id);initialQuery.set('area',area.id);
+  if(!initialQuery.has('view')&&hasInsideView(area,config[mode]?.views?.[area.view||0]))initialQuery.set('view','inside');
+ }
+ for(const key of ['model','camera','near','scene'])initialQuery.delete(key);
+ history.replaceState(history.state,'',location.pathname+'?'+initialQuery+location.hash);
+}
+const initialFloor=floors.findIndex(f=>f.id===initialQuery.get('floor'));
 // Resolve only known catalog entries. No arbitrary URL from the address is fetched.
 if(initialFloor>=0)state.floor=initialFloor;
 const requestedTab=initialQuery.get('tab');
@@ -447,10 +463,10 @@ if(initialTab==='floors'&&initialRegion)state.area=initialRegion.id;
 if(initialTab==='floors'&&initialQuery.get('view')==='inside'&&initialRegion&&hasInsideView(initialRegion,config[initialRegion.mode]?.views?.[initialRegion.view||0]))state.floorPresentation='inside';
 if(initialTab==='floors'&&initialQuery.get('view')==='plan')state.floorPresentation='plan';
 if(initialTab==='floors'&&initialQuery.get('view')==='stack'&&/^B0[1-4]$/.test(floors[state.floor].id)){state.area='overview';state.floorPresentation='stack';}
-const requestedModel=initialQuery.get('model'),entry=Object.hasOwn(config,requestedModel)?config[requestedModel]:null;
+const requestedModel=initialQuery.get('model'),entry=requestedModel==='exterior'?config.exterior:null;
 const cameraText=initialQuery.get('camera'),cameraNumber=/^\d+$/.test(cameraText||'')?Number(cameraText):0;
 if(initialTab==='building'&&entry?.model&&Array.isArray(entry.views)&&entry.views.length){
- setPanels('building');await showModel(requestedModel,Number.isSafeInteger(cameraNumber)&&entry.views[cameraNumber]?cameraNumber:0);
+ setPanels('building');await showModel('exterior',Number.isSafeInteger(cameraNumber)&&entry.views[cameraNumber]?cameraNumber:0);
 }else{
  await setTab(initialTab,initialQuery);
  if(initialTab==='building'){
@@ -458,7 +474,7 @@ if(initialTab==='building'&&entry?.model&&Array.isArray(entry.views)&&entry.view
  }
 }
 const nearViews={front:{position:[45,13,-18],target:[31,0,-3],label:'הרחבה והעצים'},rear:{position:[50,15,46],target:[29,3,29],label:'המדרכה ההיקפית'},ramp:{position:[-10,15,-12],target:[9,-.5,-1],label:'הירידה לחניון'}};
-const nearView=nearViews[initialQuery.get('near')];
+const nearView=Object.hasOwn(nearViews,initialQuery.get('near'))?nearViews[initialQuery.get('near')]:null;
 if(nearView&&state.tab==='building'){
  motion.stop();experience?.setPlaying(false);experience?.setScene(null);currentScene=null;
  finishCamera(new THREE.Vector3(...nearView.position),new THREE.Vector3(...nearView.target),42,16/9);

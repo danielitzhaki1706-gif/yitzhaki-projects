@@ -30,9 +30,9 @@
     }
   }
 </style>
-<link rel="preload" as="script" href="tour/assets/model-bundle.js?v=1201"/>
-<script src="../tours/assets/packed12.js?v=1201"></script>
-<script src="tour/assets/parts12.js?v=1201"></script>
+<link rel="preload" as="script" href="tour/assets/model-bundle.js?v=1401"/>
+<script src="../tours/assets/packed12.js?v=1401"></script>
+<script src="tour/assets/parts12.js?v=1401"></script>
 </head>
 <body data-kind="rail" data-mode="map">
 <!-- The WebGL engines consume the following form elements as their control
@@ -78,7 +78,7 @@
   <button id="sidestepR"></button><button id="sidestepL"></button>
   <button id="backward"></button><button id="forward"></button>
 </div>
-<script src="tour/assets/catalog.js?v=1101"></script>
+<script src="tour/assets/catalog.js?v=1401"></script>
 <script>
   // Pin the building, floor plates, lobby and walk to the 20-level model.
   // Never load the separate exterior edifice, including on reset and keyboard navigation.
@@ -92,8 +92,7 @@
     get pos(){return portrait.matches?[125,50,100]:landscape.matches?[180,66,161]:[162,61,141]},
     get target(){return portrait.matches?[-5,16,-10]:landscape.matches?[6,11,-20]:[6,16,-20]}
   };
-  model.presets=model.presets.filter(v=>v.asset===overview.asset);
 </script>
-<script src="tour/assets/model-bundle.js?v=1201"></script>
+<script src="tour/assets/model-bundle.js?v=1401"></script>
 </body>
 </html>

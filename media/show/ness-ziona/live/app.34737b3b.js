@@ -8,7 +8,7 @@ import { createLighting } from './lighting.d0ed1640.js';
 import { createVisualPipeline } from './visual-pipeline.3117fdb9.js';
 import { applyMaterialDetails, prewarmMaterialDetailPixels } from './material-detail.0f2cbcd3.js';
 import { createFacadeAtmosphere } from './facade-atmosphere.13e89a9b.js';
-import { loadContextV5 } from './context-v5.a4031bdf.js?v=1201';
+import { loadContextV5 } from './context-v5.a4031bdf.js?v=1401';
 import { loadPresentationV5 } from './presentation-v5.326e338a.js';
 import { loadWorkspacePresentationV5 } from './workspace-presentation-v5.0e66f30b.js';
 import { createSectionLabels } from './section-labels.2235b879.js';
@@ -35,9 +35,9 @@ for (const level of serviceLayout.levels) {
   sectionLabels.prependZones(level.id,zones.slice(1));
   sectionLabels.setZones(level.id+':lifts',zones.slice(0,1));
 }
-import { fetchModel, takeCanvas } from './boot.296db03e.js?v=1201';
+import { fetchModel, takeCanvas } from './boot.296db03e.js?v=1401';
 import { activeShot, requestedShot, registerShot, fitFilm, photoBridge } from './camera09.js';
-import { studioTools } from './studio.js?v=1201';
+import { studioTools } from './studio.js?v=1401';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lowQuality = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 4);
 const wallExposureRoles = new Set(['wall', 'glass', 'door']);
@@ -142,7 +142,7 @@ async function loadProject() {
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
     if (location.protocol === 'file:') throw new Error('FILE_PROTOCOL');
-    const response = window.__nz08Manifest ? await window.__nz08Manifest : await fetch('./project.json?v=1201', { signal: controller.signal, cache: 'no-cache' });
+    const response = window.__nz08Manifest ? await window.__nz08Manifest : await fetch('./project.json?v=1401', { signal: controller.signal, cache: 'no-cache' });
     window.__nz08Manifest=null;
     if (!response.ok) throw new Error(response.status === 404 ? 'MANIFEST_MISSING' : `HTTP ${response.status}`);
     state.project = validateProject(await response.json());
@@ -303,6 +303,10 @@ async function selectView(id, historyMode = 'none', requestedCamera = null) {
     const url = localUrl(model.url);
     // This exterior, the ground survey and both finish layers are owned by
     // the same scene. Build them in parallel, then compile their shaders once.
+    if(model.id==='full-building' && state.urbanContextPhase==='error' && !state.urbanContext){
+      state.urbanContextPhase='idle';
+      ui.app.dataset.siteReady='loading';
+    }
     const surroundings = model.id === 'full-building' ? ensureUrbanContext(true) : null;
     lease = await modelCache.acquire(url, async ({ signal }) => {
       let manager = new THREE.LoadingManager();
@@ -350,6 +354,7 @@ async function selectView(id, historyMode = 'none', requestedCamera = null) {
     applyVisibility();
     applyCamera(view);
     await Promise.all([lighting.ready,surroundings]);
+    if(model.id==='full-building' && state.urbanContextPhase==='error')throw Error('Site survey unavailable');
     if (token !== state.sequence) return;
     await compileScene();
     if (token !== state.sequence) return;
@@ -362,7 +367,7 @@ async function selectView(id, historyMode = 'none', requestedCamera = null) {
     if (token !== state.sequence) return;
     releaseModel();
     phase('error');
-    stage('המודל לא נטען', 'הקובץ הנבחר לא נטען בהצלחה. המקורות עדיין זמינים, ואפשר לנסות שוב.', 'טעינה לא הושלמה', true);
+    stage('המודל לא נטען', 'לא כל חלקי המודל נטענו. אפשר לנסות שוב.', 'טעינה לא הושלמה', true);
     setText('model-status-note', 'הטעינה נכשלה · לא מוצג מודל חלופי.');
     console.warn('[viewer] Model unavailable:', model.id, error.message);
   } finally { clearTimeout(timeout); }
@@ -471,7 +476,8 @@ function applyVisibility() {
   for (const { node, role, visible } of state.meshes) {
     const hideRoof = state.roofOpen && roofExposureRoles.has(role);
     const hideWall = state.wallsOpen && wallExposureRoles.has(role);
-    node.visible = visible && !hideRoof && !hideWall && studio.isShown(node,role);
+    const obsoleteSite=role==='context'&&/site pavers|site_bed|site_context_grass|site_cycleway/i.test(node.material?.name||'');
+    node.visible = visible && !obsoleteSite && !hideRoof && !hideWall && studio.isShown(node,role);
   }
   setPressed('roof-button', state.roofOpen);
   setPressed('walls-button', state.wallsOpen);
@@ -492,11 +498,6 @@ function showReady(model) {
   if (state.contextLost) return;
   phase('ready');
   studio.onReady();
-  const revisions=state.gltf?.scene.userData.room08?.layers||[];
-  const roofA=model.id==='upper-roof'&&revisions.includes('roof8.glb');
-  const exitA=model.id==='technical-roof'&&revisions.includes('roofExitA8.glb');
-  const roofB=model.id==='technical-roof'&&revisions.includes('roofB8.glb');
-  if(roofA)ui.elevation.replaceChildren(document.createTextNode('מפלסי גג '),element('bdi','','A +31.68 / B +31.78'),document.createTextNode(' מ׳'));
   ui['stage-message'].hidden = true;
   ui['scene-caption'].hidden = false;
   setText('model-caption',model.caption);
@@ -847,9 +848,6 @@ function syncUrbanContext() {
   context.rootObject.visible = urbanContextVisible();
   context.rootObject.position.y = -(state.model?.buildingElevation || 0);
   if(context.diagnostics?.survey09){
-   for(const {node,role}of state.meshes){
-    if(role==='context'&&/site pavers|site_bed|site_context_grass|site_cycleway/i.test(node.material?.name||''))node.visible=false;
-   }
    lighting.setGroundElevation(-6.0-(state.model?.buildingElevation||0))
   }
   context.setLook(state.light);
@@ -1239,7 +1237,7 @@ ui['walls-button'].addEventListener('click', () => { if (state.gltf) { state.wal
 ui['reset-button'].addEventListener('click', () => { if (state.gltf) applyCamera(state.view); });
 ui['top-button'].addEventListener('click', topView);
 ui['retry-button'].addEventListener('click', () => {
-  if (state.contextLost) { location.reload(); return; }
+  if (state.contextLost || state.urbanContextPhase==='error') { location.reload(); return; }
   if (state.view && state.project) selectView(state.view.id);
   else loadProject();
 });

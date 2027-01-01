@@ -1,21 +1,18 @@
 import * as T from 'three';
-import {revision09} from './core09.js?v=1201';
+import {revision09} from './core09.js?v=1401';
 import {terrace09} from './terrace09.js';
 import {REGIONS} from './assets/detail/edit-regions.js';
-import {LAYERS} from './assets/detail/additions.js';
 
 // The presentation never writes into a supplied GLB. Identify complete connected
 // components by their material, original index/vertex counts and model-space bounds.
 // In case of manifest/source drift, fail the load instead of editing adjacent masonry.
 export async function reviseRoom(root,id,loader,models){
- let layers=LAYERS.filter(l=>id==='full-building'||l.level===id);
  if(id.startsWith('basement')||root.userData.room08)return;
  const roofJob=(id==='technical-roof'||id==='full-building')
   ?import('./assets/detail/crown-runtime.js').catch(error=>({error})):null;
  const elevation=id==='full-building'?0:(models.find(m=>m.id===id)?.buildingElevation||0);
- const revision=await revision09(root,id,loader,elevation),modern=!!revision?.group;
- if(modern)layers=[];
- const pending=(REGIONS[id]||[]).filter(r=>!modern||!r.target).concat(modern?revision.zones:[]),groups=new Map();
+ const revision=await revision09(root,id,loader,elevation);
+ const pending=(REGIONS[id]||[]).filter(r=>!r.target).concat(revision.zones),groups=new Map();
  root.updateMatrixWorld(true);
  for(const r of pending){
   const hits=[];
@@ -27,72 +24,11 @@ export async function reviseRoom(root,id,loader,models){
   if(!groups.has(node))groups.set(node,[]);
   groups.get(node).push(r)
  }
- const report={backs:0,worktops:0,removedFaces:0,inserted:0,batches:0,wallFallback:false,layers:[],missing:[]};
- const available=new Set();
- if(modern){
-  for(const zone of ['stairs','lobby','roofA','roofB','roofExitA','survey'])available.add(zone);
+ const report={backs:0,worktops:0,removedFaces:0,inserted:0,batches:0,layers:[]};
+ const available=new Set(['stairs','lobby','roofA','roofB','roofExitA','survey']);
   root.add(revision.group);root.userData.core09=revision.report;
   report.layers.push('core9.glb');report.inserted=report.batches=revision.report.nodes;
   report.worktops=['floor-4','full-building'].includes(id)?1:0
- }else if(revision?.failed){
-  report.wallFallback=true;report.missing.push('core9.glb')
- }
- const results=await Promise.all(layers.map(async spec=>{
-  try{
-   const revision=(await loader.loadAsync(new URL('./assets/detail/'+spec.file,import.meta.url).href)).scene;
-   let inserted=0;
-   const batches=new Map(),geometrySet=new Set(),toWorld=new T.Vector3(),normalMat=new T.Matrix3();
-   revision.updateMatrixWorld(true);
-   revision.traverse(n=>{
-    if(!n.isMesh)return;
-    const sourceRole=n.userData.role;
-    const role=sourceRole==='A_slab'?'roof':sourceRole==='display_sill'?'floor':sourceRole==='glass'?'glass':n.userData.door&&!['wall','lintel','coordination'].includes(sourceRole)?'door':'wall';
-    const material=n.material,key=material.uuid+'-'+role;
-    if(!batches.has(key))batches.set(key,{role,material,points:[],normals:[],components:[]});
-    const b=batches.get(key),g=n.geometry;
-    b.components.push({name:n.name,...n.userData});
-    const xyz=g.getAttribute('position');
-    if(!g.getAttribute('normal'))g.computeVertexNormals();
-    const normals=g.getAttribute('normal');
-    normalMat.getNormalMatrix(n.matrixWorld);
-    for(let i=0,count=g.index?.count??xyz.count;i<count;i++){
-     const v=g.index?g.index.getX(i):i;
-     toWorld.fromBufferAttribute(xyz,v).applyMatrix4(n.matrixWorld);
-     b.points.push(toWorld.x,toWorld.y-elevation,toWorld.z);
-     toWorld.fromBufferAttribute(normals,v).applyNormalMatrix(normalMat);
-     b.normals.push(toWorld.x,toWorld.y,toWorld.z)
-    }
-    geometrySet.add(g);inserted++;
-   });
-   const grouped=new T.Group();
-   for(const b of batches.values()){
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',new T.Float32BufferAttribute(b.points,3));
-    g.setAttribute('normal',new T.Float32BufferAttribute(b.normals,3));
-    const n=new T.Mesh(g,b.material);
-    n.name=b.role+'__08_'+b.material.name;
-    n.userData={role:b.role,source_class:b.material.name==='NZ8_Review'||spec.zone==='roofA'||b.role==='floor'?'illustrative':'derived',source_ids:({stairs:['model','model','model'],lobby:['model','model/02'],roofA:['model','model','model'],roofB:['model','model','model/23'],roofExitA:['model','model','model/23']})[spec.zone],components:b.components};
-    grouped.add(n)
-   }
-   for(const g of geometrySet)g.dispose();
-   if(inserted!==spec.nodes)throw Error('Incomplete replacement volumes');
-   report.batches+=batches.size;
-   report.inserted+=inserted;
-   return {grouped,spec}
-  }catch(err){
-   report.wallFallback=true;
-   report.missing.push(spec.file);
-   console.warn('Detail layer unavailable. Retaining the original component.',spec.file,err);
-   return null
-  }
- }));
- for(const result of results.filter(Boolean)){
-  const {grouped,spec}=result;
-  if(spec.level==='ground'||spec.zone==='roofA'||spec.zone==='roofB'||spec.zone==='roofExitA')available.add(spec.zone);
-  report.layers.push(spec.file);
-  grouped.name='08 | '+spec.file;
-  root.add(grouped)
- }
  for(const [node,parts] of groups){
   const g=node.geometry,original=g.getAttribute('position'),normals=g.getAttribute('normal');
   const xyz=new T.Vector3(),toLocal=node.matrixWorld.clone().invert();
@@ -134,19 +70,11 @@ export async function reviseRoom(root,id,loader,models){
   g.setAttribute('position',positions);g.computeBoundingBox();g.computeBoundingSphere()
  }
  if(roofJob){
-  try{
-   const layer=await roofJob;
-   if(layer.error)throw layer.error;
-   report.crown=layer.reviseCrown(root,id,elevation)
-  }catch(error){
-   report.crown={applied:false};report.wallFallback=true;report.missing.push('crown-runtime.js');
-   console.warn('Roof profile layer unavailable. Original profile retained.',error)
-  }
+  const layer=await roofJob;
+  if(layer.error)throw layer.error;
+  report.crown=layer.reviseCrown(root,id,elevation)
  }
- root.userData.corner08=(id==='full-building'||id==='ground')&&available.has('lobby');
- if(modern&&(id==='full-building'||id==='floor-5')){
-  try{report.terrace09=terrace09(root,elevation)}
-  catch(e){report.missing.push('terrace09');console.warn('Original terrace retained.',e)}
- }
+ root.userData.corner08=id==='full-building'||id==='ground';
+ if(id==='full-building'||id==='floor-5')report.terrace09=terrace09(root,elevation);
  root.userData.room08=report;
 }

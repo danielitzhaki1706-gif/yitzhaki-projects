@@ -1,4 +1,4 @@
-import {fetchModel as download, prime} from '../../../../transport.js?v=1201';
+import {fetchModel as download, prime} from '../../../../transport.js?v=1401';
 import {SHOTS} from './views09.js';
 
 const handoff=new Map();
@@ -40,7 +40,7 @@ export async function preloadDefaultModel() {
  if(location.protocol==='file:'||params.get('tab')==='gallery')return report;
  report.phase='manifest';
  try{
-  const manifestUrl=new URL('./project.json?v=1201',document.baseURI);
+  const manifestUrl=new URL('./project.json?v=1401',document.baseURI);
   const pending=window.__nz08Manifest=fetch(manifestUrl);
   readyCanvas=prepareCanvas();
   if(!readyCanvas){report.phase='no-webgl';return report}

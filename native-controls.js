@@ -8,7 +8,8 @@ window.scenes.native = function nativeScene(api){
   const floors={
     rehovot:[
       ['residential-arrival-threshold','מבואת המגורים'],
-      ['first-north','קומת המגורים הראשונה'],
+      ['first-north','קומת המגורים הראשונה'],['a3-suite','דירה A3 בקומה 2'],
+      ['a100-lobby','מבואת המעליות בחניון'],
       ['garden-west','גינת הגג'],['roof','גג טכני'],
       ['b1','מרתף 1'],['b2','מרתף 2'],['b3','מרתף 3']
     ],
@@ -21,7 +22,7 @@ window.scenes.native = function nativeScene(api){
   const routes={
     rehovot:[['east-entry-walk','מהרחוב לכניסה'],['drive','נסיעה לחניון']],
     gavim:[['residential-walk','מהרחבה למבואה'],['gavim-crossing-walk','מעבר החצייה'],['drive','נסיעה לחניון']],
-    rail:[['walk','הליכה בקומה 4'],['room-lobby','קבלה'],['room-office','משרד'],['room-meeting','חדר ישיבות'],['drive','נסיעה לחניון']]
+    rail:[['walk','הליכה בקומה 4'],['drive','נסיעה לחניון']]
   }[id];
   const presets=new Map(model.presets.map((v,i)=>[v.id,String(i)]));
   const preferred={building:'',floors:rail?'L04':floors[0][0],walk:routes[0][0]};
@@ -40,7 +41,14 @@ window.scenes.native = function nativeScene(api){
   function pause(){
     if(playing())click('pause');
   }
+  // A room is a view of its parent level. Only show places on the selected floor.
+  const rooms={
+    L00:[['room-lobby','קבלה'],['room-waiting','אזור ההמתנה']],
+    L04:[['room-office','חלל העבודה'],['room-meeting','חדר הישיבות']]
+  };
+  let level=preferred.floors;
   function select(next,view=preferred[next]){
+    if(rail&&next==='floors'&&floors.some(([key])=>key===view))level=view;
     pause();
     mode=next;
     preferred[mode]=view;
@@ -65,10 +73,19 @@ window.scenes.native = function nativeScene(api){
       error:[data.ready,data.viewReady,data.driving].includes('error')};
     if(!state.ready||state.error)return state;
     const controls=[];
-    if(mode==='floors')controls.push(selector('level',id==='gavim'?'אזור':'מפלס',floors));
+    if(mode==='floors'){
+      const location=selector('level',id==='gavim'?'אזור':'מפלס',floors);
+      if(rail)location.value=level;
+      controls.push(location);
+      if(rail&&presets.has('inside-'+level)){
+        controls.push(selector('area','מבט',[
+          [level,'כל הקומה'],['inside-'+level,'מבט מבפנים'],...(rooms[level]||[])
+        ]));
+      }
+    }
     const traveling=mode==='walk'&&!by('trip').hidden;
     if(mode==='walk'){
-      controls.push(selector('route',rail?'תחנה':'מסלול',routes));
+      controls.push(selector('route','מסלול',routes));
       if(traveling){
         if(stopOnStart){pause();stopOnStart=false}
         const active=playing();

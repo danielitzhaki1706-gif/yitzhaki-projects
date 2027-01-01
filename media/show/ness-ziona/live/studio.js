@@ -1,11 +1,11 @@
-import {fetchModel as download} from '../../../../transport.js?v=1201';
+import {fetchModel as download} from '../../../../transport.js?v=1401';
 import * as T from 'three';
 import {rail09} from './route09.js';
 import {refineSkin} from './skin09.js';
-import {overhead09} from './core09.js?v=1201';
+import {overhead09} from './core09.js?v=1401';
 import {bindTouchControls} from './touch-controls.js';
-import { EXTRA8 } from './assets/detail/additions.js';
-import { reviseRoom } from './room-adjustments.js?v=1201';
+import { EXTRA8 } from './assets/detail/additions.js?v=1401';
+import { reviseRoom } from './room-adjustments.js?v=1401';
 import { EXTRA } from './assets/detail/manifest.js';
 import { correctBoardroomCeiling } from './ceiling-correction-v06.db8b886c.js';
 import { correctServiceOpenings } from './service-openings-v061.e15d9558.js';
@@ -77,53 +77,12 @@ export function studioTools({ui,state,reducedMotion,lowQuality,selectView,applyC
   quality();
  }
  async function slab(root,id){
-  if(await overhead09(root,id,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),state.project.models))return;
-  if(id==='technical-roof'){
-   // The complete stairs are already in full-building and in floor 5 of the
-   // exploded stack. Only the isolated roof needs the two upper flights.
-   if(root.userData.arrival08)return;
-   const {ARRIVAL}=await import('./assets/detail/arrival.js');
-   const areas=root.userData.room08?.byZone||{};
-   const stats={source:ARRIVAL.source,triangles:0,landings:[]};
-   for(const {P,I,s,t,id:key,metal} of ARRIVAL.flights){
-    if(!areas[key==='A'?'roofExitA':'roofB'])continue;
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',new T.Int16BufferAttribute(P,3,true));g.setIndex(I);g.computeVertexNormals();
-    const m=new T.MeshStandardMaterial({color:metal?0x515957:0xd2cab9,roughness:metal?.28:.54,metalness:metal?.8:0,side:T.DoubleSide,flatShading:true});
-    m.name=metal?'metal':'stone';
-    const node=new T.Mesh(g,m);node.scale.fromArray(s);node.position.fromArray(t);
-    node.name='stairs__08_reference_'+key+'_'+m.name;
-    node.userData={role:'stairs',source_class:metal?'illustrative':'derived',};
-    root.add(node);stats.triangles+=I.length/3;
-    if(!metal)stats.landings.push(key)
-   }
-   root.userData.arrival08=stats;return
-  }
-  if(!/^floor-[1-4]$/.test(id)||root.userData.slab07)return;
-  // The isolated levels omit their overhead structure. Reuse the exact next
-  // level slab. The full model and the exploded groups have their own plates.
-  const {PLATES}=await import('./assets/detail/plates.js');
-  const {from,source}=PLATES[id][0];
-  let triangles=0;
-  for(const {P,I,s,t} of PLATES[id]){
-  const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Int16BufferAttribute(P,3,true));
-  g.setIndex(I);g.computeVertexNormals();
-  const m=new T.MeshStandardMaterial({color:0xf1ede4,roughness:.81,side:T.DoubleSide,flatShading:true});
-  const obj=new T.Mesh(g,m);
-  obj.position.fromArray(t);obj.scale.fromArray(s);
-  obj.name='ceiling__08_reference_'+source;
-  obj.userData={role:'ceiling',source_class:'derived',};
-  root.add(obj);
-  triangles+=I.length/3;
-  }
-  root.userData.slab07={from,source,triangles};
+  await overhead09(root,id,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),state.project.models);
  }
  async function seam(root,id){
 
    await reviseRoom(root,id,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),state.project.models);
    refineSkin(root,id,state.project.models);
-   if(root.userData.room08?.wallFallback)$('extras-state').textContent='שכבת השלמה לא נטענה. במקטע זה נשמר המודל הקודם.';
  }
  function quality(){
   const {renderer,lighting,pipeline}=active();
@@ -140,9 +99,6 @@ export function studioTools({ui,state,reducedMotion,lowQuality,selectView,applyC
   resize();applyLighting();requestRender()
  }
  function detailStatus(){
-   if(state.gltf?.scene.userData.room08?.wallFallback){
-    $('extras-state').textContent='שכבת השלמה לא נטענה. במקטע זה נשמר המודל הקודם.';return
-   }
    const incomplete=[...extras.values()].filter(d=>d.failed);
    $('extras-state').textContent=incomplete.length?'חלק מפרטי הגמר לא נטענו. ניתן לרענן.':'';
  }
@@ -154,7 +110,7 @@ export function studioTools({ui,state,reducedMotion,lowQuality,selectView,applyC
    const {id,role,level}=spec;
    const match=spec.isolated ? !flags.stack&&(key===level||state.selectedId==='entrance'&&level==='ground') : flags.stack ? role!=='context'&&role!=='ceiling' :
        key===level||key==='full-building'&&(['context','entrance'].includes(role)||state.selectedId==='entrance'&&level==='ground');
-   const enabled=id==='island8'?!state.urbanContext?.diagnostics?.survey09:spec.modern?!!state.gltf.scene.userData.core09:!(id==='floor-48'&&state.gltf.scene.userData.core09);
+   const enabled=!spec.modern||!!state.gltf.scene.userData.core09;
    const visible=enabled&&match&&(role!=='furniture'||flags.furnish)&&(role!=='ceiling'||!state.roofOpen)&&(role!=='entrance'||!state.wallsOpen);
    if(!extras.has(id)&&visible&&(spec!==foliage||state.phase==='ready')){
     const d={id,root:null,failed:false,count:0};extras.set(id,d);

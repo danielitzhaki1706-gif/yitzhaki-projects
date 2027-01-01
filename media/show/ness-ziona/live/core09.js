@@ -1,4 +1,4 @@
-import {fetchModel as download} from '../../../../transport.js?v=1201';
+import {fetchModel as download} from '../../../../transport.js?v=1401';
 import * as T from 'three';
 import {cut09} from './assets/detail/regions09.js';
 
@@ -52,8 +52,7 @@ async function stage(id,loader,elevation,kind){
  return {group,report}
 }
 export async function revision09(root,id,loader,elevation){
- if(!cut09[id])return null;
- try{
+ if(!cut09[id])throw Error('Missing core survey for '+id);
   const task=stage(id,loader,elevation,'core9');
   const zones=cut09[id].map(region=>{
    const {ranges,all,...data}=region,triangles=[];
@@ -68,24 +67,14 @@ export async function revision09(root,id,loader,elevation){
    if(n!==1||z.triangles.at(-1)>=z.indexCount/3)throw Error('Original geometry does not match patch '+id+' '+z.mat)
   }
   return {...result,zones}
- }catch(error){
-  console.warn('Survey unavailable, using complete previous floor.',error);
-  return {failed:true}
- }
 }
 export async function overhead09(root,id,loader,models){
- if(!root.userData.core09)return false;
- if(!/^floor-[1-5]$|^technical-roof$|^ground$/.test(id)||root.userData.overhead09)return true;
- try{
+ if(id.startsWith('basement'))return;
+ if(!root.userData.core09)throw Error('Missing validated core for '+id);
+ if(!/^floor-[1-5]$|^technical-roof$|^ground$/.test(id)||root.userData.overhead09)return;
   const level=models.find(m=>m.id===id);
   const {group,report}=await stage(id,loader,level.buildingElevation,'overhead9');
   root.userData.overhead09=report;root.add(group);
   if(id==='technical-roof')root.userData.arrival08={...report,source:'model, model · 09',landings:['A','B']};
   else root.userData.slab07={...report,from:report.file,source:'W610'+(id==='ground'?1:Number(id.at(-1))+1)}
- }catch(e){
-  root.userData.room08.wallFallback=true;
-  root.userData.room08.missing.push('overhead9.glb');
-  console.warn('Isolated overhead layer unavailable.',e)
- }
- return true
 }

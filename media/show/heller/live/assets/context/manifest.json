@@ -1,1 +1,0 @@
-{"schema":"beit-heller-context-v1","accepted":true,"nearfield":"./assets/context/nearfield.mo.glb","replacesNodes":["Building_part_0754","Building_part_0735"],"hideDefaultGround":true,"surfaceMaterials":[{"name":"BH_Material_004","role":"PAVING_HALF_BOND"}],"attribution":["OpenStreetMap contributors, ODbL 1.0","Poly Haven assets, CC0"]}

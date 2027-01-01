@@ -12,7 +12,7 @@
   body>canvas{display:block;position:fixed;inset:0;touch-action:none}
 </style>
 <link rel="preload" as="fetch" href="lighting/sky-cubeuv.raw" crossorigin="anonymous"/>
-<link rel="preload" as="script" href="assets/model-bundle.js?v=1201"/>
+<link rel="preload" as="script" href="assets/model-bundle.js?v=1401"/>
 <script src="assets/packed12.js?v=1201"></script>
 </head>
 <body data-kind="tours" data-mode="map">
@@ -22,7 +22,7 @@
   <a id="public-index" href="../index.html"></a>
   <div id="hud">
     <strong id="name"></strong>
-    <select id="quality"><option value="lite">lite</option></select>
+    <select id="quality"><option value="full">full</option></select>
     <select id="angles"><option value=""></option></select>
     <button id="drive" hidden aria-pressed="false"></button>
     <button id="direction" hidden></button>
@@ -38,17 +38,25 @@
   </div>
   <div id="status"></div><div id="err"></div>
 </div>
-<script src="assets/catalog.js?v=1301"></script>
+<script src="assets/catalog.js?v=1401"></script>
 <script>
   const activeId=location.hash.slice(1);
   window.EDITION=window.EDITION.filter(p=>['rehovot','gavim'].includes(p.id)&&p.id===activeId);
+  // Older internal links should land on the active project, never a retired model.
+  if(!window.EDITION.length){
+    const entry=['heller','ness-ziona','mazkeret'].includes(activeId)?'model.html?v=1401#'+activeId:
+      activeId==='rail'?'../rail/model.html?v=1401#rail':activeId==='pika'?'../pika/':'../index.html';
+    location.replace(entry);
+  }
   window.liveSite={id:activeId};
-  const path=window.EDITION[0]?.model?.lite?.split('?')[0];
+  const path=window.EDITION[0]?.model?.full?.split('?')[0];
   window.Packed12?.warm(window.PUBLIC_GEOMETRY?.[path]);
+  for(const detail of window.EDITION[0]?.model?.guest08||[])
+    window.Packed12?.warm(window.PUBLIC_GEOMETRY?.[detail.split('?')[0]]);
   window.PORTFOLIO=Object.fromEntries(window.EDITION.map(p=>[p.id,p]));
 </script>
 <script src="../main-controls.js?v=1101"></script>
 <script src="assets/decode.js?v=1101"></script>
-<script src="assets/model-bundle.js?v=1201"></script>
+<script src="assets/model-bundle.js?v=1401"></script>
 </body>
 </html>
