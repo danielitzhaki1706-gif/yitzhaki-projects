@@ -5,6 +5,12 @@ const id=location.hash.slice(1);
 if(!Object.hasOwn(window.collection,id)){location.replace('../index.html');return}
 const project=window.collection[id];
 if(id==='gavim'||id==='rehovot')document.querySelector('[data-mode="floors"]').textContent='אזורים';
+if(project.views){
+  const views=document.querySelector('[data-mode="floors"]');
+  views.dataset.mode='views';
+  views.dataset.i='views';
+  views.textContent='מבטים';
+}
 // Only create route navigation for projects with independently selectable routes.
 if(project.routes){
   const routes=document.createElement('button');
@@ -13,6 +19,7 @@ if(project.routes){
 }
 const modes=[...document.querySelectorAll('[data-mode]')];
 const icons={
+  views:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   x:'M6 6l12 12M6 18 18 6',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   small:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
@@ -39,15 +46,35 @@ document.querySelectorAll('[data-i]').forEach(n=>{
 $('title').textContent=project.name;
 $('place').textContent=project.place;
 document.title=project.name+' · פרויקטי יצחקי';
-$('home').href='../index.html#'+id;
+$('home').href='../index.html?v=1601#'+id;
 const gallery=$('gallery'),stage=$('stage');
 // Only the opening wait uses the first frame. A floor or tour change never shows the exterior.
 const opening=$('loading');
-const still=suffix=>'url("'+new URL('../openings/'+id+suffix+'.webp?v=1401',location.href).href+'")';
+const still=suffix=>'url("'+new URL('../openings/'+id+suffix+'.webp?v=1601',location.href).href+'")';
 opening.style.setProperty('--wide',still(''));
 opening.style.setProperty('--portrait',still('-portrait'));
+if(project.views){
+  const panorama=matchMedia('(min-aspect-ratio: 19/10)');
+  const tablet=matchMedia('(min-aspect-ratio: 3/5)');
+  function frameOpening(){
+    opening.style.setProperty('--wide',still(panorama.matches?'-wide':''));
+    opening.style.setProperty('--portrait',still(tablet.matches?'-tablet':'-portrait'));
+  }
+  frameOpening();
+  for(const layout of [panorama,tablet])layout.addEventListener('change',frameOpening);
+}
 opening.classList.add('opening');
-$('credit').hidden=['gavim','rail'].includes(id);
+if(project.credit){
+  const credit=$('credit');
+  credit.href='../'+project.credit;
+  credit.textContent='© OpenStreetMap · Overture · מקורות';
+  const galleryCredit=credit.cloneNode(true);
+  galleryCredit.removeAttribute('id');
+  galleryCredit.hidden=false;
+  galleryCredit.style.cssText='position:absolute;bottom:1px;left:5px;color:white;font:11px/1.1 Arial;direction:ltr';
+  gallery.append(galleryCredit);
+}
+$('credit').hidden=!project.credit&&['gavim','rail'].includes(id);
 let reader, state={}, frame, alarm, timer, tick, queued, generation=0;
 let failed=false, start=performance.now(),restoreFocus='';
 function rememberFocus(){
@@ -205,7 +232,7 @@ function render(){
     }
     if(!document.body.dataset.loadMs)document.body.dataset.loadMs=Math.round(performance.now()-start);
   }
-  $('credit').hidden=!next.credit;
+  $('credit').hidden=!project.credit&&!next.credit;
   fill($('actions'),next.controls);
   fill($('custom'),next.tools);
   resumeFocus();
@@ -309,15 +336,15 @@ function show(i){
   $('film').replaceChildren(icon(video?'photos':'play'),document.createTextNode(video?'תמונות':'סרט'));
   $('film').onclick=()=>show(video?0:list.findIndex(x=>x.type==='video'));
   $('caption').textContent=m.title;
-  $('count').textContent=[m.note,(index+1)+' מתוך '+list.length].filter(Boolean).join(' · ');
+  $('count').textContent=(index+1)+' מתוך '+list.length+((m.finish||m.note)?' · '+(m.finish||m.note):'');
   if(video){el.controls=true;el.playsInline=true;el.preload='metadata';el.poster='../media/'+m.poster;label(el,m.title)}
   else {el.alt=m.caption||m.title;el.draggable=false}
-  if(project.credit){
+  if(project.terrain){
     const details=document.createElement('details');
     details.id='media-credit';details.className='plate';
     const summary=document.createElement('summary');summary.textContent='מקור נתוני השטח';
     const credit=document.createElement('div');credit.dir='ltr';credit.lang='en';
-    credit.textContent=project.credit;details.append(summary,credit);
+    credit.textContent=project.terrain;details.append(summary,credit);
     $('media').append(details);
   }
   el.onerror=()=>{if(el.isConnected)$('media').textContent='הקובץ לא נטען. אפשר לדפדף להדמיה הבאה.'};
@@ -404,7 +431,7 @@ if(id==='heller'||id==='ness-ziona')import('./transport.js?v=1401').then(m=>m.sh
 let adapterReady=false;
 adapter.onload=()=>{adapterReady=true;if(started)launch()};
 adapter.onerror=failure;
-adapter.src='../'+project.adapter+'-controls.js?v=1401';
+adapter.src='../'+project.adapter+'-controls.js?v=1601';
 document.body.append(adapter);
 $('settings').disabled=$('reset').disabled=true;
 $('retry').onclick=()=>location.reload();
@@ -412,7 +439,7 @@ function activate(target){
   if(started||failed)return;
   start=performance.now();started=true;
   firstAction=target;
-  building.replaceChildren(icon('building'),document.createTextNode('הבניין'));
+  building.replaceChildren(icon('building'),document.createTextNode(project.views?'המתחם':'הבניין'));
   document.body.dataset.entry=target;
   if(adapterReady)launch();else busy();
 }

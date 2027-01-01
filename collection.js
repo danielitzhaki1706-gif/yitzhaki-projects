@@ -196,6 +196,105 @@ window.collection={
       }
     ],
     "routes": true,
-    "credit": "Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+    "terrain": "Contains modified Copernicus Sentinel data (2022). produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+  },
+  "pika": {
+    "name": "פיקא הרצל",
+    "place": "ראשון לציון",
+    "adapter": "pika",
+    "scene": "pika/towers/scene.html?v=1601",
+    "views": true,
+    "credit": "pika/towers/credits.html",
+    "media": [
+      {
+        "title": "מבט מדרום",
+        "src": "show/pika/from-south.webp",
+        "caption": "מבט מדרום מגובה 40 מטר במודל, בגימור בינה מלאכותית",
+        "finish": "40 מ׳ · גימור AI"
+      },
+      {
+        "title": "מבט מצפון",
+        "src": "show/pika/from-north.webp",
+        "caption": "מבט מצפון מגובה 40 מטר במודל, בגימור בינה מלאכותית",
+        "finish": "40 מ׳ · גימור AI"
+      },
+      {
+        "title": "הטרסות במזרח",
+        "src": "show/pika/detail-south.webp",
+        "caption": "הטרסות במזרח מגובה 40 מטר במודל, בגימור בינה מלאכותית",
+        "finish": "40 מ׳ · גימור AI"
+      },
+      {
+        "title": "הטרסות במערב",
+        "src": "show/pika/detail-north.webp",
+        "caption": "הטרסות במערב מגובה 40 מטר במודל, בגימור בינה מלאכותית",
+        "finish": "40 מ׳ · גימור AI"
+      },
+      {
+        "title": "שני המגדלים",
+        "src": "show/pika/heritage.webp",
+        "caption": "הדמיית המודל · שני המגדלים"
+      },
+      {
+        "title": "מבט מצפון",
+        "src": "show/pika/north.webp",
+        "caption": "הדמיית המודל · מבט מצפון"
+      },
+      {
+        "title": "המגדל המזרחי",
+        "src": "show/pika/east.webp",
+        "caption": "הדמיית המודל · המגדל המזרחי"
+      },
+      {
+        "title": "הטרסות במזרח",
+        "src": "show/pika/steps.webp",
+        "caption": "הדמיית המודל · הטרסות במזרח"
+      },
+      {
+        "title": "הכניסה מפיק״א",
+        "src": "show/pika/lobby.webp",
+        "caption": "הדמיית המודל · הכניסה מפיק״א"
+      },
+      {
+        "title": "הרמפה במזרח",
+        "src": "show/pika/ramp.webp",
+        "caption": "הדמיית המודל · הרמפה במזרח"
+      },
+      {
+        "title": "מבנה הציבור",
+        "src": "show/pika/civic.webp",
+        "caption": "הדמיית המודל · מבנה הציבור"
+      },
+      {
+        "title": "המגדל המערבי",
+        "src": "show/pika/west.webp",
+        "caption": "הדמיית המודל · המגדל המערבי"
+      },
+      {
+        "title": "הטרסות במערב",
+        "src": "show/pika/wterr.webp",
+        "caption": "הדמיית המודל · הטרסות במערב"
+      },
+      {
+        "title": "הכניסה לחניון",
+        "src": "show/pika/garage.webp",
+        "caption": "הדמיית המודל · הכניסה לחניון"
+      },
+      {
+        "title": "מהרצל דרומה",
+        "src": "show/pika/avenue.webp",
+        "caption": "הדמיית המודל · מהרצל דרומה"
+      },
+      {
+        "title": "חזית המסחר",
+        "src": "show/pika/plaza.webp",
+        "caption": "הדמיית המודל · חזית המסחר"
+      },
+      {
+        "title": "מהרצל צפונה",
+        "src": "show/pika/prom.webp",
+        "caption": "הדמיית המודל · מהרצל צפונה"
+      }
+    ]
   }
 };
