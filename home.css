@@ -67,8 +67,7 @@ nav {
   padding: .72em .9em;
 }
 .project:nth-child(-n+3) { grid-column: span 4 }
-#pika picture { display: contents }
-#pika img { object-position: center 18% }
+#pika img { object-position: center 8% }
 .project img, .project::before {
   position: absolute;
   inset: 0;
@@ -85,7 +84,6 @@ nav {
 .project svg { margin-block-end: .125em }
 #rehovot img, #rail img { object-position: center 12% }
 #heller img { object-position: 54% center }
-#gavim img { object-position: 17% center }
 .project:focus-visible { outline: 3px solid #126257; outline-offset: 2px }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project img, .project svg { transition: transform .4s ease }
@@ -96,7 +94,6 @@ nav {
   nav { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(180px, 1fr)) }
   .project:nth-child(n) { grid-column: auto }
   #pika { grid-column: 1 / -1 }
-  #pika img { object-position: center 8% }
 }
 @media (max-width: 599px) {
   nav { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: clamp(12rem, 57vw, 18rem) }
