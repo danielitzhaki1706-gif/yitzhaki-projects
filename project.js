@@ -384,7 +384,7 @@ const adapter=document.createElement('script');
 window.scenes={};
 // Even immediate visits (before the preview finishes downloading) share the
 // same byte cache across the initial WebGL frame and a later walking session.
-if(id==='heller'||id==='ness-ziona')import('../transport.js?v=1201').then(m=>m.share()).catch(()=>{});
+if(id==='heller'||id==='ness-ziona')import('./transport.js?v=1201').then(m=>m.share()).catch(()=>{});
 let adapterReady=false;
 adapter.onload=()=>{adapterReady=true;if(started)launch()};
 adapter.onerror=failure;
@@ -423,7 +423,7 @@ let primed=false;
 function prepare(){
   if(primed||started||gallery.open||document.hidden)return;
   primed=true;
-  import('../prepare.js?v=1201').then(m=>{if(!started)m.prepare(id)}).catch(()=>{primed=false});
+  import('./prepare.js?v=1201').then(m=>{if(!started)m.prepare(id)}).catch(()=>{primed=false});
 }
 gallery.addEventListener('close',prepare);
 document.addEventListener('visibilitychange',prepare);
