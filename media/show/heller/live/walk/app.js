@@ -68,19 +68,6 @@ function stopTour(){tour=null;$('journey').setAttribute('aria-pressed','false');
 function clearInput(){keys.clear();stick.fill(0);lookPointer=null;stickId=null;$('stick').style.transform='';stopTour();}
 function setLoadText(text){$('load-text').textContent=text;}
 function isWalkSurface(mesh){return mesh.isMesh&&!mesh.name.startsWith('Presentation_batch_')&&!isFoliageMaterial(mesh.material);}
-async function loadLegacyNearfield(){
- // Fallback only: used when the accepted surroundings cannot be displayed.
- const response=await fetch('../assets/context/manifest.json');
- if(!response.ok)throw Error('Site context manifest unavailable');
- const manifest=await response.json();
- if(manifest.accepted!==true||manifest.nearfield!=='./assets/context/nearfield.mo.glb')throw Error('Unaccepted site context');
- const context=(await loader.loadAsync('../assets/context/nearfield.mo.glb')).scene;
- await applySurfaceFinish(context,THREE,manifest.surfaceMaterials);
- applyFurnitureRefinement(context,THREE);
- await applyMaterialDetail(context,THREE,{kind:'context'});
- context.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];o.castShadow=mats.every(m=>!(m.transmission>.05||m.opacity<.95));}});
- return {context,manifest};
-}
 async function load(which){
  if(which==='meeting'){await load('office');physics.meeting=physics.office;return;}
  if(models[which])return;
@@ -140,7 +127,7 @@ async function load(which){
    replacedNames=state.manifest.replacesNodes;
    state.near.updateMatrixWorld(true);state.near.traverse(o=>{if(isWalkSurface(o))contextMeshes.push(o);});
   }else{
-   const legacy=await loadLegacyNearfield();context=legacy.context;replacedNames=legacy.manifest.replacesNodes;
+   throw Error('טעינת סביבת הבניין נכשלה');
   }
   for(const name of replacedNames){
    const node=gltf.scene.getObjectByName(name);if(!node)throw Error('Missing site replacement');

@@ -918,6 +918,7 @@ async function ensureUrbanContext() {
   } finally {
     if (state.urbanContextAbort === controller) state.urbanContextAbort = null;
     state.contextCompiling = false;
+    ui.app.dataset.siteReady = state.urbanContextPhase;
     requestRender();
     // A view may become eligible while another independent layer was loading.
     if (state.phase === 'ready' && state.workspacePresentationPhase === 'idle' && workspacePresentationContentPresent()) {

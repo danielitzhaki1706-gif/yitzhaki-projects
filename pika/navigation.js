@@ -1,15 +1,55 @@
 const el = id => document.getElementById(id);
-let viewer;
-function mode(next,save=true){
- for(const b of document.querySelectorAll('button[data-mode]')) b.setAttribute('aria-pressed',String(b.dataset.mode===next));
- el('model').hidden=next!=='model';el('image').hidden=next!=='image';
- if(next==='image' && !el('art').hasAttribute('src'))el('art').src='media/ai/material-study.webp';
- if(next==='model'&&!viewer)viewer=import('./model.js').catch(()=>{el('status').hidden=true;el('fallback').hidden=false});
- if(save){const u=new URL(location.href);if(next==='image')u.searchParams.set('view','image');else u.searchParams.delete('view');history.replaceState(null,'',u)}
- window.dispatchEvent(new Event('resize'));
+for (const button of document.querySelectorAll('button[aria-label]')) {
+  button.title = button.getAttribute('aria-label');
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>mode(b.dataset.mode)));
-el('about').onclick=()=>el('info').showModal();el('close-info').onclick=()=>el('info').close();
-el('reload').onclick=()=>location.reload();el('see-image').onclick=()=>mode('image');
 
-mode(new URLSearchParams(location.search).get('view')==='image'?'image':'model',false);
+function options(open) {
+  el('options').hidden = !open;
+  el('settings').setAttribute('aria-expanded', String(open));
+  if (open) el('dismiss').focus();
+}
+el('settings').onclick = () => options(el('options').hidden);
+el('dismiss').onclick = () => {
+  options(false);
+  el('settings').focus();
+};
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !el('options').hidden) el('dismiss').click();
+});
+document.addEventListener('pointerdown', event => {
+  if (!event.target.closest('#options, #settings')) options(false);
+});
+el('about').onclick = () => {
+  options(false);
+  el('info').showModal();
+};
+el('close-info').onclick = () => el('info').close();
+el('retry').onclick = () => location.reload();
+
+function unavailable() {
+  options(false);
+  for (const id of ['loading', 'viewport', 'bottom', 'settings', 'fit']) el(id).hidden = true;
+  el('fallback').hidden = false;
+  document.body.dataset.model = 'unavailable';
+}
+
+// Old image links also enter the single live study.
+const url = new URL(location.href);
+if (url.searchParams.has('view')) {
+  url.searchParams.delete('view');
+  history.replaceState(null, '', url);
+}
+el('loading').hidden = false;
+el('viewport').hidden = false;
+import('./model.js?v=1101')
+  .then(({init}) => init(unavailable))
+  .then(() => {
+    if (!el('fallback').hidden) return;
+    el('loading').hidden = true;
+    el('settings').hidden = el('fit').hidden = el('bottom').hidden = false;
+    document.body.dataset.model = 'ready';
+  })
+  .catch(error => {
+    console.error('Material study', error);
+    unavailable();
+  });

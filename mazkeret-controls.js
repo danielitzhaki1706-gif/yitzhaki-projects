@@ -1,178 +1,94 @@
-// מזכרת בתיה · the embedded scene supplies cameras, movement and rendering only.
-window.projectControls.mazkeret = function (api) {
+// The portal keeps one edition-07 campus in the frame. Floor cuts, furnished
+// rooms and walking paths change the camera or visible layers of that campus.
+window.scenes.mazkeret = function(api) {
   'use strict';
-  const {doc, win} = api;
-  const get = id => doc.getElementById(id);
-  const pressed = id => get(id).getAttribute('aria-pressed') === 'true';
-  const click = id => () => get(id).click();
-  const go = id => win.controls07.go(id);
-  const setValue = (id, value, event = 'change') => {
-    const el = get(id);
-    el.value = value;
-    el.dispatchEvent(new win.Event(event, {bubbles:true}));
-  };
-  const grab = (id, label, run, active) => ({id, label, run, active});
-  const select = (id, label, options, value, run) => ({id, label, options, value, run});
-  const progress = (id, label) => {
-    const el = get(id);
-    return {id, label, min: +el.min, max: +el.max, step: +el.step || 0.1, value: +el.value, run: v => setValue(id, v, 'input')};
-  };
-  const zoom = deltaY => () => {
-    const canvas = doc.querySelector('canvas');
-    if (!canvas) return;
-    canvas.dispatchEvent(new win.WheelEvent('wheel', {
-      bubbles:true, cancelable:true, deltaY, clientX:win.innerWidth/2, clientY:win.innerHeight/2
-    }));
-  };
-  api.hide('#hud,#walkpoints,#trip,#status,#dock,#edge,#bottom,#details07,#route07,#walk07,#time07,#rooms07,#warning07,#notice,#loading,#err');
-  const model = win.EDITION[0].model;
-  const transit = new Set(['service-tour', 'residential-walk', ...Object.keys(model.publicWalks), ...Object.keys(model.stationWalks)]);
-  const cameras = [
-    {value:'campus', label:'מבט פתיחה'},
-    {value:'drive', label:'נסיעה לחניון'},
-    {value:'flight', label:'טיסת רחפן'},
-    ...model.presets.map(v => ({value:v.id, label:v.name}))
+  const {doc,win,by,click,field,pressed,option,listen} = api;
+  api.css(`
+    body :is(#hud,#walkpoints,#trip,#status,#dock,#edge,#bottom,#details07,
+      #route07,#walk07,#time07,#rooms07,#warning07,#notice,#loading,#err) {
+      display:none!important
+    }
+  `);
+  listen(win,'tour:view',api.refresh);
+  listen(win,'keydown',e=>{
+    if(e.key==='/'){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+  const observer = new win.MutationObserver(()=>{
+    for (const id of ['warning07','notice']) {
+      if(!by(id).hidden && by(id).textContent)api.notice(by(id).textContent);
+    }
+  });
+  for(const id of ['warning07','notice']){
+    observer.observe(by(id),{attributes:true,attributeFilter:['hidden'],childList:true});
+  }
+  api.onCleanup(()=>observer.disconnect());
+
+  const levels = [
+    option('cut2','חניון 2'),option('cut1','חניון 1'),
+    option('shop200','קרקע · מסחר'),option('shop201','קומה 1 · מסחר'),
+    option('floor202','קומה 2 · מגורים'),option('floor203','קומה 3 · מגורים')
   ];
-  const floors = cameras.filter(v => /^(floor20[2-7]|shop20[01]|cut[12]|roof-plan|explode|section)$/.test(v.value));
-  const tours = cameras.filter(v => ['drive','flight'].includes(v.value) || transit.has(v.value));
-  const sections = (list, active, placeholder) =>
-    list.some(v => v.value === active) ? list : [{value:'', label:placeholder}, ...list];
-  const choose = (id, label, list, current, placeholder) =>
-    select(id, label, sections(list, current, placeholder), list.some(v=>v.value===current) ? current : '', v => { if(v) go(v); });
-  const profiles = Array.from(get('profiles').options, option => ({
-    value:option.value, label:option.textContent.split(' · ')[0]
-  }));
-  const light = Array.from(get('daylight').options, option => ({
-    value:option.value, label:option.value==='day' ? 'יום' : option.textContent
-  }));
-  const rooms = Array.from(doc.querySelectorAll('#rooms07 [data-goto]'), b => ({
-    value:b.dataset.goto, label:b.textContent
-  }));
-  const announce = () => {
-    for (const name of ['warning07','notice']) {
-      const el = get(name);
-      if (!el.hidden && el.textContent) api.notice(el.textContent);
-    }
+  const areas = {
+    shop200:[option('retail-east','חנות 05'),option('residential-hall','מבואת המגורים')],
+    shop201:[option('retail-lift1','מבואת המעליות')],
+    floor202:[option('core202','מעליות ומבואה'),option('room-living','סלון'),option('room-kitchen','מטבח'),
+      option('room-bed','חדר שינה'),option('room-bath','חדר רחצה')],
+    floor203:[option('lifts203','מבואת המעליות'),option('living203','סלון ומטבח'),
+      option('bedroom203','חדר שינה'),option('terrace203','מרפסת')]
   };
-  const observer = new win.MutationObserver(announce);
-  for (const id of ['warning07','notice']) observer.observe(get(id), {attributes:true, attributeFilter:['hidden'], childList:true});
-  const update = () => api.refresh();
-  win.addEventListener('tour:view', update);
-  api.onCleanup(() => {
-    observer.disconnect();
-    win.removeEventListener('tour:view', update);
-  });
-  // Forward a held direction to the scene's own collision-aware walk loop.
-  // Ordinary taps and keyboard activation still take a single short step.
-  const host = api.frame.ownerDocument;
-  const codes = {right:'KeyD', left:'KeyA', forward:'KeyW', back:'KeyS'};
-  const events = new AbortController();
-  const opts = {capture:true, signal:events.signal};
-  let hold, suppressClickUntil = 0;
-  function key(type, code) {
-    if (doc.defaultView && !get('walk07').hidden) {
-      doc.body.dispatchEvent(new win.KeyboardEvent(type, {code, bubbles:true, cancelable:true}));
-    }
-  }
-  function release(e) {
-    if (!hold || (e?.pointerId != null && hold.pointer !== e.pointerId)) return;
-    clearTimeout(hold.timer);
-    if (hold.started) {
-      key('keyup', hold.code);
-      suppressClickUntil = performance.now()+130;
-    }
-    hold = null;
-  }
-  host.addEventListener('pointerdown', e => {
-    const button = e.target.closest(':is(#viewPlayback,#viewSections) [data-control^="step-"]');
-    if (!button || !e.isPrimary || e.button !== 0) return;
-    const code = codes[button.dataset.control.slice(5)];
-    if (!code) return;
-    release();
-    button.setPointerCapture(e.pointerId);
-    hold = {pointer:e.pointerId, code, timer:setTimeout(() => {
-      hold.started = true;
-      key('keydown', code);
-    }, 200)};
-  }, opts);
-  for (const name of ['pointerup','pointercancel','lostpointercapture']) host.addEventListener(name, release, opts);
-  host.defaultView.addEventListener('blur', release, {signal:events.signal});
-  host.addEventListener('visibilitychange', release, opts);
-  api.onCleanup(() => { release(); events.abort(); });
-  const transport = (flying, moving, freeWalk) => {
-    if (flying) {
-      const isPlaying = get('flyToggle').dataset.playing === 'true';
-      return {title:'טיסת רחפן', items:[
-        progress('elapsed', get('timer').textContent),
-        grab('toggleFlight', isPlaying ? 'השהיה' : 'ניגון', click('flyToggle')),
-        grab('land', 'סיום טיסה', click('land'))
-      ]};
-    }
-    if (moving) {
-      const items = [
-        progress('station', get('metric').textContent),
-        grab('pause', get('pause').textContent, click('pause'))
-      ];
-      if (!get('direction').hidden) items.push(grab('direction', get('direction').textContent, click('direction')));
-      items.push(grab('endTrip', get('drive').textContent, click('drive')));
-      return {title:get('place').textContent, items};
-    }
-    if (freeWalk) return {
-      title:'תנועה בחלל',
-      items:['right','forward','back','left'].map((step,i) =>
-        grab('step-'+step, ['ימינה','קדימה','אחורה','שמאלה'][i], () => {
-          if (performance.now() >= suppressClickUntil) doc.querySelector('[data-step="'+step+'"]').click();
-        })
-      )
-    };
+  const routes = [option('residential-walk','כניסה למגורים'),option('court-walk','רחבת המסחר'),
+    option('bridge-ride','עלייה בדרגנוע'),option('drive','ירידה לחניון')];
+  // The source viewpoints assume an empty screen. Leave space for the floor
+  // selector along the lower edge without changing the floor cut or target.
+  const go=view=>{
+    const preset=win.EDITION[0].model.presets.find(p=>p.id===view);
+    if(!preset || preset.cut==null || win.innerWidth<win.innerHeight)return win.controls07.go(view);
+    const original=preset.fov;
+    const inset=win.innerHeight<530?1.62:win.innerHeight<700?1.29:1.16;
+    preset.fov=360/Math.PI*Math.atan(inset*Math.tan(original*Math.PI/360));
+    try{win.controls07.go(view)}finally{preset.fov=original}
   };
-  api.set(() => {
-    const state = doc.body.dataset;
-    if (state.ready === 'error') return {
-      ready:true, title:'המבט לא נטען', sections:[{
-        title:'הצגת המודל', items:[grab('retry', 'ניסיון נוסף', () => win.location.reload()), grab('backToMap', 'חזרה למפה', api.close)]
-      }]
-    };
-    if (state.ready !== 'yes') return {ready:false, sections:[]};
-    const flying = !get('flight').hidden;
-    const moving = !get('trip').hidden;
-    const freeWalk = !get('walk07').hidden;
-    const angle = get('angles').value;
-    const current = flying ? 'flight' : angle !== '' ? model.presets[Number(angle)]?.id : moving ? 'drive' : 'campus';
-    const selected = cameras.find(v => v.value === current);
-    const cameraItems = [
-      select('camera', 'זווית המבט', cameras, current, go),
-      choose('floor', 'קומה או אזור', floors, current, 'קומות וחתכים'),
-      choose('travel', 'מסלול', tours, current, 'סיורים ונסיעה')
-    ];
-    if (!moving && !flying) {
-      cameraItems.push(grab('zoomIn','התקרבות',zoom(-115)), grab('zoomOut','התרחקות',zoom(115)));
-      if (!get('turn').hidden && !get('turn').disabled) cameraItems.push(grab('spin','סיבוב',click('spin'),pressed('turn')));
+  const playing=()=>!by('trip').hidden&&pressed(by('pause'));
+  const pause=()=>{if(playing())click('pause')};
+  const tour=view=>{
+    go(view);
+    if(win.matchMedia('(prefers-reduced-motion: reduce)').matches)pause();
+  };
+  let lastFloor='floor202';
+  const select=mode=>{
+    if(mode==='walk')tour('residential-walk');
+    else go(mode==='building'?'campus':lastFloor);
+  };
+  return ()=>{
+    const state=doc.body.dataset;
+    if(!win.controls07 || state.ready==='error'||state.viewReady==='error')return {error:true};
+    if(state.ready!=='yes')return {ready:false};
+    const angle=by('angles').value;
+    const view=angle===''?(state.driving==='yes'?'drive':'campus'):win.EDITION[0].model.presets[+angle].id;
+    const walking=!by('trip').hidden;
+    const mode=walking?'walk':view==='campus'?'building':'floors';
+    const controls=[], tools=[field('daylight','תאורה')];
+    const main={mode,ready:true,credit:true,select,pause,controls,tools,reset:()=>go(view)};
+    if(walking){
+      const isPlaying=playing();
+      controls.push({id:'route',label:'מסלול',value:view,options:routes,run:tour},
+        {id:'pause',label:isPlaying?'השהיה':by('pause').textContent,icon:isPlaying?'pause':'play',run:()=>click('pause')});
+      return {...main,reset:()=>tour(view),hint:'אפשר להשהות את הסיור או לבחור מסלול אחר.'};
     }
-    const list = [
-      {title:'תאורה', items:light.map(x =>
-        grab('light-'+x.value, x.label, () => setValue('daylight',x.value), state.time === x.value)
-      )},
-      {title:'מבט במודל', items:cameraItems},
-      {title:'כלי תצוגה', items:[
-        grab('top','מבט על',()=>go('top'),current==='top'),
-        grab('clay','מודל אפור',click('clay'),pressed('clay')),
-        grab('furniture','ריהוט',click('furniture'),pressed('furniture')),
-        grab('section','חתך אורך',()=>go('section'),current==='section'),
-        grab('explode','הפרדת קומות',()=>go('explode'),current==='explode')
-      ]},
-      {title:'הדירה בקומה השנייה', items:rooms.map(x => grab(x.value,x.label,()=>go(x.value),current===x.value))},
-      {title:'איכות תצוגה', items:[
-        select('quality','איכות',profiles,get('profiles').value,v=>setValue('profiles',v)),
-        grab('image','שמירת תמונה',click('save-image'))
-      ]}
-    ];
-    return {
-      ready:true,
-      title:selected?.label || api.item.name,
-      reset:() => go('campus'),
-      credit:get('status').textContent.trim(),
-      sections:list, transport:transport(flying,moving,freeWalk)
-    };
-  });
+    if(mode==='floors'){
+      const current=levels.find(x=>x.value===view||areas[x.value]?.some(a=>a.value===view));
+      if(!current)return {error:true};
+      lastFloor=view;
+      controls.push({id:'level',label:'מפלס',value:current.value,options:levels,run:go});
+      if(areas[current.value])controls.push({id:'area',label:'אזור',value:view,run:go,
+        options:[option(current.value,'כל הקומה'),...areas[current.value]]});
+      if(!by('walk07').hidden){
+        for (const [step,label] of [['forward','צעד קדימה'],['back','צעד אחורה']]){
+          tools.push({id:'step-'+step,label,run:()=>doc.querySelector('[data-step="'+step+'"]').click()});
+        }
+        return {...main,hint:'גררו כדי להביט סביב. במקלדת אפשר להתקדם בעזרת החצים.'};
+      }
+    }
+    return {...main,canvas:doc.querySelector('canvas')};
+  };
 };

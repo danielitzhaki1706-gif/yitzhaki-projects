@@ -1,0 +1,96 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>תצוגת הבניין</title>
+<link rel="icon" href="data:,">
+<style>
+  body{margin:0;background:#dbe7ec;overflow:hidden;overscroll-behavior:none}
+  body>:not(canvas,script){display:none!important}
+  body>canvas{display:block;position:fixed;inset:0;touch-action:none}
+  /* Keep the full floor visible above the controls on wide displays.
+     These matte colours are the scene's own floor and rooftop backgrounds. */
+  @media (orientation:landscape){
+    body:is([data-view^="L"],[data-view^="B"]){background:#e8ebe8}
+    body[data-view="L15"]{background:#849497}
+    body:is([data-view^="L"],[data-view^="B"])>#scene{
+      transform:translateY(min(-8vh,-65px)) scale(.84);
+    }
+  }
+  @media (orientation:landscape) and (max-height:530px){
+    body:is([data-view^="L"],[data-view^="B"])>#scene{
+      transform:translateY(min(-11vh,-55px)) scale(.68);
+    }
+  }
+  @media (orientation:landscape) and (max-height:349px){
+    body:is([data-view^="L"],[data-view^="B"])>#scene{
+      transform:translateY(-18vh) scale(.58);
+    }
+  }
+</style>
+</head>
+<body data-kind="rail" data-mode="map">
+<!-- The WebGL engines consume the following form elements as their control
+     API. Only the parent document presents interactive controls to visitors. -->
+<div hidden inert>
+  <a id="public-index" href="../index.html"></a>
+  <div id="hud">
+    <strong id="name"></strong>
+    <select id="quality"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="ultra">ultra</option><option value="cinematic">cinematic</option></select>
+    <select id="angles"><option value=""></option></select>
+    <button id="drive" hidden aria-pressed="false"></button>
+    <button id="direction" hidden></button>
+    <button id="surround" hidden aria-pressed="false"></button>
+    <button id="streetmap" hidden aria-pressed="false"></button>
+    <button id="reset"></button>
+    <button id="turn" aria-pressed="false"></button>
+  </div>
+  <nav id="walkpoints" hidden></nav>
+  <div id="trip" hidden>
+    <button id="pause" aria-pressed="false"></button>
+    <b id="place"></b><span id="metric"></span><input id="station" type="range" min="0">
+  </div>
+  <div id="status"></div><div id="err"></div>
+
+  <span id="load08"></span>
+  <select id="light">
+    <option value="morning">בוקר</option><option value="day">יום</option>
+    <option value="gold">שעת זהב</option><option value="night">לילה</option>
+  </select>
+  <input type="checkbox" id="props" checked>
+  <input type="checkbox" id="skin07" checked>
+  <input type="checkbox" id="trees07" checked>
+  <input type="checkbox" id="life08" checked>
+  <input type="checkbox" id="city07" checked>
+  <input id="slice" type="range" min="-43" max="1" value="-16" step=".25">
+  <input id="gap" type="range" min="0" max="12" value="6" step=".25">
+  <input id="rise" type="range" min="-15" max="72" value="24.5" step=".25">
+  <output id="value07"></output>
+  <div id="locator08">
+    <button id="locatorSize08"></button><b id="floor08"></b>
+    <canvas width="424" height="282" id="map08"></canvas>
+  </div>
+  <button id="sidestepR"></button><button id="sidestepL"></button>
+  <button id="backward"></button><button id="forward"></button>
+</div>
+<script src="tour/assets/catalog.js?v=1101"></script>
+<script>
+  // Pin the building, floor plates, lobby and walk to the 20-level model.
+  // Never load the separate exterior edifice, including on reset and keyboard navigation.
+  window.railNotice07=()=>{};
+  const model=window.EDITION[0].model;
+  const overview=model.presets.find(v=>v.id==='all-levels');
+  const portrait=matchMedia('(max-aspect-ratio:3/5)');
+  const landscape=matchMedia('(orientation:landscape) and (max-height:530px)');
+  model.initial={
+    ...overview,id:'',name:model.initial.name,
+    get pos(){return portrait.matches?[125,50,100]:landscape.matches?[180,66,161]:[162,61,141]},
+    get target(){return portrait.matches?[-5,16,-10]:landscape.matches?[6,11,-20]:[6,16,-20]}
+  };
+  model.presets=model.presets.filter(v=>v.asset===overview.asset);
+</script>
+<script src="tour/assets/model-bundle.js?v=1101"></script>
+</body>
+</html>

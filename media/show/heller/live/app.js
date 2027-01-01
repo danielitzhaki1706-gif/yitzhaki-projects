@@ -48,7 +48,13 @@ const [config,regionCatalogData,floorLabelData,modelIndex,sourceIndex,completion
  {},json('./assets/floor-completions/index.json',[])
 ]);
 config['basement-stack']={title:'מערכת המרתפים',evidence:'ארבע קומות במערכת צירים משותפת; הפרדה אנכית לצפייה בלבד.',lightingPreset:'floor-overview',views:[{label:'מערכת המרתפים',position:[83,64,82],target:[20,3,10],fov:38}]};
-const regionCatalog=regionCatalogData;
+// Filter once for both the level menu and the clickable anchors. The source
+// stair views on level 7 belong to level 6, and the crown views are exterior.
+const regionCatalog={...regionCatalogData,floors:regionCatalogData.floors.map(floor=>({
+ ...floor,regions:floor.regions.filter(region=>
+  !(floor.id==='office-7'&&/office-stair-.*-06$/.test(region.mode)) &&
+  !(floor.id==='roof'&&['upper-core','crown'].includes(region.id)))
+}))};
 const floorLabels=createFloorLabels(THREE,floorLabelData);
 let regionNav,compass,floorStudio,floorRendering,floorFraming=null,floorAnchors=[],floorRequest=0;
 const floorSource={close(){}};
@@ -216,7 +222,12 @@ async function load(mode){cacheTouched.set(mode,performance.now());if(cache.has(
  floorLabels.attach(mode,object);object.visible=false;scene.add(object);cache.set(mode,object);return object;
  }).finally(()=>pending.delete(mode)));return pending.get(mode);}
 async function showModel(mode,view='fit'){const token=++sequence;$('viewer-error').hidden=true;$('loading').hidden=cache.has(mode);
- try{if(failed)throw Error('יש לטעון מחדש את התצוגה.');initialize();const object=await load(mode);if(token!==sequence){evictFloorModels();return false;}cutaway?.restore();if(active)active.visible=false;active=object;active.visible=true;state.mode=mode;if(state.tab!=='floors')roomRig.set(mode==='office-floor-04'?'office':null);if(state.tab==='floors')floorRendering.prepare(object,{floor:floors[state.floor],mode,region:selectedRegion().region});const lightMode=mode==='exterior'?'exterior':config[mode].lightingPreset||'interior';lighting.setMode(lightMode);visual.setMode(lightMode);contextLayer.setMode(mode);if(mode==='exterior'&&state.tab!=='floors'&&contextLayer.getState().enabled)contextLayer.load();/* surroundings follow the building, never compete with it */controls.minDistance=mode!=='exterior'?.15:3;controls.maxDistance=mode!=='exterior'?90:300;controls.maxPolarAngle=mode!=='exterior'?Math.PI*.95:Math.PI*.5;
+ try{if(failed)throw Error('יש לטעון מחדש את התצוגה.');initialize();const object=await load(mode);if(token!==sequence){evictFloorModels();return false;}cutaway?.restore();if(active)active.visible=false;active=object;active.visible=true;state.mode=mode;if(state.tab!=='floors')roomRig.set(mode==='office-floor-04'?'office':null);if(state.tab==='floors')floorRendering.prepare(object,{floor:floors[state.floor],mode,region:selectedRegion().region});const lightMode=mode==='exterior'?'exterior':config[mode].lightingPreset||'interior';lighting.setMode(lightMode);visual.setMode(lightMode);contextLayer.setMode(mode);if(mode==='exterior'&&state.tab!=='floors'&&contextLayer.getState().enabled){
+  // Reveal the facade and registered site together. Never substitute the old site.
+  const ready=await contextLayer.load();
+  if(token!==sequence)return false;
+  if(!ready)throw Error('טעינת סביבת הבניין נכשלה');
+ }controls.minDistance=mode!=='exterior'?.15:3;controls.maxDistance=mode!=='exterior'?90:300;controls.maxPolarAngle=mode!=='exterior'?Math.PI*.95:Math.PI*.5;
  $('view-kind').textContent=mode==='exterior'?'בית הלר · רחובות':config[mode].title;$('evidence-text').textContent=config[mode].evidence+(mode==='exterior'?' הולכי הרגל, הצמחייה באופק וגמרי החוץ להמחשה.':'');buildViews();if(state.tab!=='floors'){applyClip();resize();if(view==='fit')fitModel(true,[1,.58,-1.13]);else setView(view);if(!$('loading').hidden){await visual.compile().catch(()=>{});if(token!==sequence)return false;}}$('loading').hidden=true;document.body.dataset.viewerReady='true';return true;
  }catch(error){if(token===sequence)fail(error);return false;}}
 function buildViews(){const options=[['fit',state.mode==='exterior'?'הבניין השלם':'מבט מרחבי'],...config[state.mode].views.map((v,i)=>[i,v.label])];$('destinations').replaceChildren();$('thumbnail-strip').replaceChildren();

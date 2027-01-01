@@ -1,0 +1,49 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>תצוגת הבניין</title>
+<link rel="icon" href="data:,">
+<style>
+  body{margin:0;background:#dbe7ec;overflow:hidden;overscroll-behavior:none}
+  body>:not(canvas,script){display:none!important}
+  body>canvas{display:block;position:fixed;inset:0;touch-action:none}
+</style>
+</head>
+<body data-kind="tours" data-mode="map">
+<!-- The WebGL engines consume the following form elements as their control
+     API. Only the parent document presents interactive controls to visitors. -->
+<div hidden inert>
+  <a id="public-index" href="../index.html"></a>
+  <div id="hud">
+    <strong id="name"></strong>
+    <select id="quality"><option value="lite">lite</option></select>
+    <select id="angles"><option value=""></option></select>
+    <button id="drive" hidden aria-pressed="false"></button>
+    <button id="direction" hidden></button>
+    <button id="surround" hidden aria-pressed="false"></button>
+    <button id="streetmap" hidden aria-pressed="false"></button>
+    <button id="reset"></button>
+    <button id="turn" aria-pressed="false"></button>
+  </div>
+  <nav id="walkpoints" hidden></nav>
+  <div id="trip" hidden>
+    <button id="pause" aria-pressed="false"></button>
+    <b id="place"></b><span id="metric"></span><input id="station" type="range" min="0">
+  </div>
+  <div id="status"></div><div id="err"></div>
+</div>
+<script src="assets/catalog.js?v=1101"></script>
+<script>
+  const activeId=location.hash.slice(1);
+  window.EDITION=window.EDITION.filter(p=>['rehovot','gavim'].includes(p.id)&&p.id===activeId);
+  window.liveSite={id:activeId};
+  window.PORTFOLIO=Object.fromEntries(window.EDITION.map(p=>[p.id,p]));
+</script>
+<script src="../main-controls.js?v=1101"></script>
+<script src="assets/decode.js?v=1101"></script>
+<script src="assets/model-bundle.js?v=1101"></script>
+</body>
+</html>

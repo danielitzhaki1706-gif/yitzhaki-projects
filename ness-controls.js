@@ -1,6 +1,6 @@
 /* The guest viewer owns navigation; the scene keeps ownership of all camera,
    lighting, section, floor and walking state. No extra WebGL scene or duplicate state. */
-window.projectControls['ness-ziona'] = function(api) {
+window.scenes.ness = function(api) {
   'use strict';
   const {doc,win} = api;
   const $ = id => doc.getElementById(id);
@@ -34,122 +34,97 @@ window.projectControls['ness-ziona'] = function(api) {
     @media(max-width:680px){#app #level-names button{font-size:12px;min-height:25px}}
   `);
 
-  const visible = id => !$(id).hidden;
-  const text = id => $(id).textContent.trim();
-  const active = id => $(id).getAttribute('aria-pressed')==='true';
-  const ready = () => $('app').dataset.state==='ready';
-  const press = id => {
-    if(id!=='still09' && visible('image09')) $('still09').click();
-    $(id).click();
+  const {option,pressed,click,listen}=api;
+  const nodes=()=>[...doc.querySelectorAll('#view-nav [data-view-id]')];
+  const chosen=()=>nodes().find(n=>n.getAttribute('aria-current')==='true')?.dataset.viewId;
+  const goto=id=>nodes().find(n=>n.dataset.viewId===id)?.click();
+  let lastFloor='ground',walkOrigin;
+  const zones={ground:['ground','lobby'],'floor-4':['floor-4','office-4','meeting-4']};
+  const level=id=>Object.keys(zones).find(k=>zones[k].includes(id))||id;
+  const short={ground:'קרקע',lobby:'לובי', 'meeting-4':'חדר ישיבות','office-4':'משרד'};
+  const exterior=()=>{
+    const shot=$('camera09');
+    if([...shot.options].some(o=>o.value==='hero')){
+      shot.value='hero';
+      shot.dispatchEvent(new win.Event('change',{bubbles:true}));
+    }else goto('full-building');
   };
-  const button = (id,label=text(id),options={}) => ({
-    id, label, disabled:$(id).disabled, active:active(id),
-    run:()=>press(id), ...options
-  });
-  const change = (id,event) => value => {
-    if(visible('image09')) press('still09');
-    $(id).value=value;
-    $(id).dispatchEvent(new win.Event(event,{bubbles:true}));
+  const select=mode=>{
+    if(!$('walkbar').hidden && mode===walkOrigin){
+      click('endwalk');
+      return;
+    }
+    if(mode==='building')exterior();
+    if(mode==='floors')goto(lastFloor);
+    if(mode==='walk'){
+      walkOrigin=chosen()==='full-building'?'building':'floors';
+      click('walk');
+    }
   };
-  const menu = (id,label) => ({
-    id,label, value:$(id).value,
-    options:[...$(id).options].map(x=>({value:x.value,label:x.textContent.split(' · ')[0],disabled:x.disabled})),
-    run:change(id,'change')
-  });
-  function choose(id,label,selector,attribute,getLabel) {
-    const els = [...doc.querySelectorAll(selector)].filter(el=>!el.disabled);
-    const options = els.map((el,i)=>({value:String(i),label:getLabel(el)}));
-    const current = els.findIndex(el=>['true','step'].includes(el.getAttribute(attribute)));
-    if(current===-1)options.unshift({value:'',label:'בחירה',disabled:true});
-    return {id,label,options,value:current===-1?'':String(current),run:value=>{
-      if(value!=='' && els[+value]) {
-        if(visible('image09')) press('still09');
-        els[+value].click();
-      }
-    }};
+  listen(win,'keydown',e=>{
+    if(e.code==='KeyF'||e.code==='KeyK')e.stopImmediatePropagation();
+  },true);
+  function light(){
+    const choices=['morning','day','golden','evening'];
+    return {id:'light',label:'תאורה',value:choices.find(k=>pressed($(k+'-button')))||'day',
+      options:choices.map(k=>option(k,$(k+'-button').textContent)),run:k=>click(k+'-button')};
   }
-  const range = (id,label,suffix='') => ({
-    id,label,suffix,value:+$(id).value,min:+$(id).min,max:+$(id).max,step:+$(id).step||1,
-    run:change(id,'input')
-  });
-  // The source opens its own side sheet when arriving via the levels shortcut.
-  // Close that sheet so keyboard navigation and camera fitting stay available.
-  const closeMap=()=>{if($('sidebar').classList.contains('open')) $('nav-toggle').click()};
-  const mapObserver = new win.MutationObserver(closeMap);
-  mapObserver.observe($('sidebar'),{attributes:true,attributeFilter:['class']});
-  api.onCleanup(()=>mapObserver.disconnect());
-  closeMap();
-  const reset=()=>{
-    if(visible('stackbar')||active('explode')) press('stack-close');
-    if(visible('cutbar')) press('cut-close');
-    press('focus08');
-  };
-  let initialFeature=api.item.feature;
-  api.set(()=>{
-    const state=$('app').dataset.state;
-    const credit=visible('context-credit')?'© OpenStreetMap contributors':'';
-    if(!ready())return {
-      title:api.item.name,
-      ready:!['initializing','loading'].includes(state),
-      credit, sections:[]
-    };
-    if(initialFeature){
-      const key=initialFeature;initialFeature=null;
-      const light=document.body.dataset.light;
-      if(light && $(light+'-button')&&!active(light+'-button'))press(light+'-button');
-      if((key==='roof'||key==='labels')&&!active('roof-button'))press('roof-button');
-      if(key==='labels'){
-        if(!active('labels-button'))press('labels-button');
-        if(!active('top-button'))press('top-button');
+  function toggle(id,label){
+    return {id,label,run:()=>{
+      if(id==='labels-button'&&!pressed($(id))){
+        if(!pressed($('roof-button'))&&!$('roof-button').disabled)click('roof-button');
+        if(!pressed($('top-button')))click('top-button');
       }
-      if(key==='walls'&&!active('walls-button'))press('walls-button');
+      if(id==='top-button'&&pressed($(id)))click('focus08');
+      else click(id);
+    },active:pressed($(id)),disabled:$(id).disabled};
+  }
+  return ()=>{
+    const view=chosen(), phase=$('app').dataset.state;
+    const walk=!$('walkbar').hidden;
+    const mode=walk?'walk':view&&view!=='full-building'?'floors':'building';
+    const status={mode,select,ready:phase==='ready'&&!!view&&$('app').dataset.siteReady==='ready',
+      error:phase==='error'||$('app').dataset.siteReady==='error',credit:!$('context-credit').hidden};
+    if(!status.ready)return status;
+    const base={...status,canvas:doc.querySelector('#viewport canvas'),tools:[light()],
+      reset:()=>click('focus08')};
+    if(walk){
+      const stops=[...doc.querySelectorAll('#stops08 button')];
+      const playing=$('playwalk').textContent.trim()==='עצירה';
+      const current=stops.findIndex(b=>b.getAttribute('aria-current')==='step');
+      const pause=()=>{if($('playwalk').textContent.trim()==='עצירה')click('playwalk')};
+      const reset=()=>{
+        pause();
+        if(current===1&&!$('progress09').hidden){
+          $('path09').value='0';
+          $('path09').dispatchEvent(new win.Event('input',{bubbles:true}));
+        }else click('focus08');
+      };
+      return {...base,pause,reset,
+        hint:'בחרו תחנה או הפעילו את הסיור. בתחנת ההליכה אפשר להתקדם עם W ולחזור עם S.',
+        controls:[
+          {id:'station',label:'תחנה',options:stops.map((n,i)=>option(String(i),n.title)),
+            value:String(current),run:v=>{pause();stops[+v].click()}},
+          {id:'playwalk',icon:playing?'pause':'play',label:playing?'עצירה':'ניגון',run:()=>click('playwalk')},
+          {id:'step',label:current===stops.length-1?'סיום':'הבא',run:()=>{pause();click('walknext')}}
+        ]};
     }
-    const walk=visible('walkbar'), rail=walk&&visible('progress09'), cut=visible('cutbar');
-    const stacked=visible('stackbar'), stacking=active('explode')&&!stacked;
-    const sections=[];
-    let transport;
-    if(walk) {
-      const items=[choose('station','תחנה','#stops08 button','aria-current',el=>el.title)];
-      if(rail)items.push(button('minus09','צעד אחורה'),button('plus09','צעד קדימה'));
-      items.push(button('endwalk','סיום הסיור'));
-      sections.push({title:'מסלול ההליכה',items});
-      const controls=[];
-      if(rail)controls.push(range('path09','התקדמות'));
-      controls.push(button('walkprev'),button('playwalk',text('playwalk'),{active:text('playwalk')==='עצירה'}),button('walknext'));
-      transport={title:text('walktitle')+(rail?' · '+text('walkinfo'):''),items:controls};
-    } else if(cut) {
-      transport={title:'חתך אנכי',items:[range('cutdepth','עומק','%'),button('cutaxis','שינוי כיוון'),button('cut-close')]};
-    } else if(stacked) {
-      transport={title:'הפרדת קומות',items:[range('spread','רווח',' מ׳'),button('stack-close')]};
-    } else if(stacking) {
-      transport={title:text('explode-state')||'טעינת המפלסים',items:[button('explode','ביטול')]};
+    if(mode==='building')return {...base,reset:exterior};
+    lastFloor=view;
+    const floor=level(view);
+    const options=nodes().filter(n=>/^(ground|floor-\d|basement-\d|technical-roof|upper-roof)$/.test(n.dataset.viewId)&&!n.disabled)
+      .map(n=>option(n.dataset.viewId,short[n.dataset.viewId]||n.querySelector('strong').textContent.split(' · ')[0]));
+    const controls=[{id:'level',label:'קומה',options,value:floor,run:goto}];
+    if(zones[floor]){
+      controls.push({id:'area',label:'אזור',value:view,run:goto,
+        options:zones[floor].map(k=>option(k,k===floor?'כל הקומה':short[k]))});
     }
-    sections.push({title:'תאורה',items:['morning','day','golden','evening'].map(s=>button(s+'-button'))});
-    const zone=choose('area','קומה או אזור','#view-nav [data-view-id]','aria-current',el=>el.querySelector('strong').textContent);
-    const presets=choose('camera','זווית המבט','#camera-presets button','aria-pressed',el=>el.textContent);
-    const cameras=stacked?[choose('level','בחירת קומה','#level-names button','aria-current',el=>el.title||el.textContent)]:[zone];
-    if(presets.options.length>1&&!stacked&&!stacking)cameras.push(presets);
-    cameras.push(menu('camera09','מבטים נבחרים'));
-    if(visible('still09')&&!walk&&!cut&&!stacked&&!stacking)cameras.push(button('still09'));
-    if(!stacked&&!stacking)cameras.push(button('nearer','קירוב'),button('farther','הרחקה'));
-    sections.push({title:'מבט במודל',items:cameras});
-    const controls=[];
-    if(!stacking&&!stacked)controls.push(button('top-button'),button('roof-button'),button('labels-button'),button('walls-button'));
-    controls.push(button('furnish',text('furnish'),{active:!active('furnish')}));
-    if(!stacking)controls.push(button('cut','חתך אנכי'),button('explode','הפרדת קומות'));
-    if(!walk)controls.push(button('walk','סיור והליכה'));
-    if(!stacking&&!stacked&&visible('exposure-note'))controls.push({id:'exposureInfo',text:text('exposure-note')});
-    sections.push({title:'כלי תצוגה',items:controls});
-    const quality=[menu('quality','איכות')];
-    if(text('quality-note'))quality.push({id:'qualityInfo',text:text('quality-note')});
-    if(text('extras-state'))quality.push({id:'extrasInfo',text:text('extras-state')});
-    if(!stacking&&text('explode-state'))quality.push({id:'stackInfo',text:text('explode-state')});
-    if(!stacked&&!stacking&&visible('scene-caption')) {
-      const elevation=visible('elevation')?' · '+text('elevation'):'';
-      quality.push({id:'modelInfo',text:text('model-caption')+elevation});
+    if(!/roof|basement/.test(floor)){
+      base.tools.push(toggle('roof-button',pressed($('roof-button'))?'סגירת התקרה':'פתיחת התקרה'),
+        toggle('labels-button','שמות אזורים'),toggle('walls-button','חשיפת פנים'));
     }
-    sections.push({title:'איכות תצוגה',items:quality});
-    const title=visible('image09')?text('still-note'):stacked?'הפרדת קומות':cut?'חתך אנכי':walk?text('walktitle'):text('view-title');
-    return {ready:true, title, credit, reset, sections, transport};
-  });
+    base.tools.push(toggle('top-button','מבט על'));
+    base.tools=base.tools.filter(x=>!x.disabled);
+    return {...base,controls};
+  };
 };

@@ -26,7 +26,8 @@ const levels={low:[.94,1024,1.6],medium:[1.34,2048,2.7],high:[1.51,4096,4],ultra
 const selected=params.get('quality')||({lite:'medium',eco:'low',full:'high'})[params.get('q')];
 const quality=Object.hasOwn(levels,selected)?selected:(matchMedia('(max-width:860px),(pointer:coarse)').matches?'medium':'high');
 const [density,shadow,cap]=levels[quality],time=Object.hasOwn(modes,params.get('light'))?params.get('light'):'day';
-window.profile07={film,gray,quality,modes,time,light:modes[time],shadow,full:!['low','medium'].includes(quality),ratio:()=>film?1:Math.min(density,Math.sqrt(cap*1e6/Math.max(1,innerWidth*innerHeight)))};
+// Keep the same campus mesh on both portal layouts. Pixel density and shadows remain adaptive.
+window.profile07={film,gray,quality,modes,time,light:modes[time],shadow,full:window.parent!==window||!['low','medium'].includes(quality),ratio:()=>film?1:Math.min(density,Math.sqrt(cap*1e6/Math.max(1,innerWidth*innerHeight)))};
 if(film)document.documentElement.classList.add('film');
 })();
 
